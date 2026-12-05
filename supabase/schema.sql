@@ -141,6 +141,16 @@ CREATE TABLE IF NOT EXISTS social_links (
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS advertisements (
+  id BIGSERIAL PRIMARY KEY,
+  image_url TEXT NOT NULL,
+  storage_path TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  is_active INTEGER NOT NULL DEFAULT 1,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Seed initial rows
 INSERT INTO site_profile (id, full_name_en, full_name_ml, designation_en, designation_ml)
 VALUES (

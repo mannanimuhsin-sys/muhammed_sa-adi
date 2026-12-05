@@ -12,8 +12,8 @@ import {
   Phone,
 } from "lucide-react";
 import ContactPersonCard from "@/components/ContactPersonCard";
+import PublicHeader from "@/components/PublicHeader";
 import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
 import VideoLibraryClient from "@/components/VideoLibraryClient";
 import { getCollegeInfo, listCollegePhotos, listVideos } from "@/lib/store";
 
@@ -25,24 +25,6 @@ export const metadata: Metadata = {
     "Institutional profile, history, objectives, academic programmes, photographs, and videos of Hifzul Quran College.",
   alternates: { canonical: "/hifzul-quran-college" },
 };
-
-interface CollegeInfoRow {
-  college_name: string;
-  location: string;
-  introduction: string;
-  history: string;
-  objectives: string;
-  educational_activities: string;
-  academic_programmes: string;
-  contact_info: string;
-}
-
-interface CollegePhotoRow {
-  id: number;
-  title: string;
-  description: string;
-  image_url: string;
-}
 
 export default async function HifzulQuranCollegePage() {
   const [info, photos, videos] = await Promise.all([
@@ -71,31 +53,31 @@ export default async function HifzulQuranCollegePage() {
   ].filter((sec) => sec.value && sec.value.trim().length > 0);
 
   return (
-    <div className="ref-bg-gradient flex min-h-screen flex-col text-white">
-      <SiteHeader />
+    <div className="flex min-h-screen flex-col bg-[#F4F7FC] text-[#0F2A78]">
+      <PublicHeader />
 
       <main className="flex-1">
         {/* College Profile Card */}
         <section className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
-          <div className="ref-glass-card rounded-3xl p-6 sm:p-8">
+          <div className="white-ui-card rounded-3xl p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-4">
-                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-lg">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B5ED7] to-[#2563EB] text-white shadow-md">
                   <Building2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6EE7B7]">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5ED7]">
                     Institutional Profile
                   </span>
-                  <h1 className="mt-1 text-2xl font-extrabold text-white sm:text-4xl">
+                  <h1 className="mt-1 text-2xl font-extrabold text-[#0F2A78] sm:text-4xl">
                     {info?.college_name || "Hifzul Quran College"}
                   </h1>
-                  <p className="mt-1 text-base font-bold text-[#6EE7B7]">
+                  <p className="mt-1 text-base font-bold text-[#0B5ED7]">
                     ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്
                   </p>
                   {info?.location && (
-                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-slate-200">
-                      <MapPin className="h-3.5 w-3.5 text-[#6EE7B7]" />
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0B5ED7]">
+                      <MapPin className="h-3.5 w-3.5" />
                       {info.location}
                     </p>
                   )}
@@ -103,7 +85,7 @@ export default async function HifzulQuranCollegePage() {
               </div>
               <Link
                 href="/"
-                className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#10B981] active:scale-95"
+                className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-5 py-2.5 text-xs font-bold text-[#0B5ED7] transition hover:bg-[#0B5ED7] hover:text-white active:scale-95"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Home</span>
@@ -113,7 +95,7 @@ export default async function HifzulQuranCollegePage() {
         </section>
 
         <section className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6">
-          {/* Contact Person Card (WhatsApp & Call buttons appear automatically) */}
+          {/* Contact Person Card */}
           <ContactPersonCard
             heading="College Contact Person"
             name={info?.contact_name}
@@ -123,11 +105,11 @@ export default async function HifzulQuranCollegePage() {
 
           {/* Institutional Details */}
           {textSections.length === 0 ? (
-            <div className="ref-glass-card flex flex-col items-center justify-center rounded-3xl px-6 py-12 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-md">
+            <div className="white-ui-card flex flex-col items-center justify-center rounded-3xl px-6 py-12 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#0B5ED7]">
                 <Building2 className="h-7 w-7" />
               </div>
-              <p className="mt-4 max-w-md text-sm font-medium text-slate-300">
+              <p className="mt-4 max-w-md text-sm font-medium text-slate-600">
                 Institutional details for Hifzul Quran College can be added and updated anytime from the Admin Panel.
               </p>
             </div>
@@ -136,16 +118,16 @@ export default async function HifzulQuranCollegePage() {
               {textSections.map((sec) => {
                 const Icon = sec.icon;
                 return (
-                  <article key={sec.key} className="ref-glass-card rounded-3xl p-6">
+                  <article key={sec.key} className="white-ui-card rounded-3xl p-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-md">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#0B5ED7]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <h2 className="text-lg font-bold text-white">
+                      <h2 className="text-lg font-extrabold text-[#0F2A78]">
                         {sec.label}
                       </h2>
                     </div>
-                    <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-200">
+                    <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">
                       {sec.value}
                     </p>
                   </article>
@@ -156,15 +138,15 @@ export default async function HifzulQuranCollegePage() {
 
           {/* Institutional Photographs */}
           <div>
-            <h2 className="mb-5 text-2xl font-bold text-[#6EE7B7]">
+            <h2 className="mb-5 text-2xl font-extrabold text-[#0F2A78]">
               Photographs
             </h2>
             {photos.length === 0 ? (
-              <div className="ref-glass-card flex flex-col items-center justify-center rounded-3xl px-6 py-10 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0F9D68] text-white">
+              <div className="white-ui-card flex flex-col items-center justify-center rounded-3xl px-6 py-10 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#0B5ED7]">
                   <Camera className="h-6 w-6" />
                 </div>
-                <p className="mt-3 text-sm font-medium text-slate-300">
+                <p className="mt-3 text-sm font-medium text-slate-600">
                   No institutional photographs uploaded yet.
                 </p>
               </div>
@@ -173,9 +155,9 @@ export default async function HifzulQuranCollegePage() {
                 {photos.map((photo) => (
                   <div
                     key={photo.id}
-                    className="ref-glass-card overflow-hidden rounded-3xl"
+                    className="white-ui-card overflow-hidden rounded-3xl"
                   >
-                    <div className="aspect-[4/3] overflow-hidden bg-[#061522]">
+                    <div className="aspect-[4/3] overflow-hidden bg-slate-100">
                       <img
                         src={photo.image_url}
                         alt={photo.title}
@@ -184,11 +166,11 @@ export default async function HifzulQuranCollegePage() {
                       />
                     </div>
                     <div className="p-4">
-                      <h3 className="text-base font-bold text-white">
+                      <h3 className="text-base font-extrabold text-[#0F2A78]">
                         {photo.title}
                       </h3>
                       {photo.description && (
-                        <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">
                           {photo.description}
                         </p>
                       )}
@@ -201,7 +183,7 @@ export default async function HifzulQuranCollegePage() {
 
           {/* Relevant Videos */}
           <div>
-            <h2 className="mb-5 text-2xl font-bold text-[#6EE7B7]">
+            <h2 className="mb-5 text-2xl font-extrabold text-[#0F2A78]">
               Relevant Videos
             </h2>
             <VideoLibraryClient

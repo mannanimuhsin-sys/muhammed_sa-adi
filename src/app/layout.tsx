@@ -7,7 +7,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#061522",
+  themeColor: "#0B5ED7",
 };
 
 const siteUrl =
@@ -104,7 +104,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#061522] text-white selection:bg-[#10B981]/30">
+      <body className="min-h-full flex flex-col bg-[#F4F7FC] text-[#0F2A78] selection:bg-[#0B5ED7]/15">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

@@ -10,6 +10,7 @@ import {
   Camera,
   ExternalLink,
   FileText,
+  Image as ImageIcon,
   KeyRound,
   LogOut,
   PlayCircle,
@@ -17,6 +18,7 @@ import {
   User,
 } from "lucide-react";
 import { ToastBanner, type ToastMessage } from "./admin/AdminShared";
+import AdvertisementManagerPanel from "./admin/AdvertisementManagerPanel";
 import CollegeManagerPanel from "./admin/CollegeManagerPanel";
 import DarsManagerPanel from "./admin/DarsManagerPanel";
 import {
@@ -30,6 +32,7 @@ import GalleryManagerPanel from "./admin/GalleryManagerPanel";
 import VideoManagerPanel from "./admin/VideoManagerPanel";
 
 type TabId =
+  | "ads"
   | "gallery"
   | "class"
   | "dars"
@@ -46,6 +49,7 @@ const TABS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
+  { id: "ads", shortLabel: "Advertisements", label: "0. Advertisement Management", icon: ImageIcon },
   { id: "gallery", shortLabel: "Gallery & Photo", label: "1. Gallery & Profile Photo", icon: Camera },
   { id: "class", shortLabel: "Class Videos", label: "2. Class Management", icon: PlayCircle },
   { id: "dars", shortLabel: "Dars Videos", label: "3. Dars Management", icon: BookOpen },
@@ -149,6 +153,9 @@ export default function AdminDashboardClient() {
         <main className="min-w-0 lg:col-span-9">
           <ToastBanner toast={toast} onClear={() => setToast(null)} />
 
+          {activeTab === "ads" && (
+            <AdvertisementManagerPanel onToast={setToast} />
+          )}
           {activeTab === "gallery" && (
             <GalleryManagerPanel onToast={setToast} />
           )}

@@ -1,6 +1,8 @@
+import fs from "node:fs";
+import path from "node:path";
 import { hashPassword } from "./auth";
-import { getDb } from "./db";
-import { getSupabaseAdmin, hasSupabase } from "./supabase";
+import { getDb, UPLOADS_DIR } from "./db";
+import { getSupabaseAdmin, hasSupabase, STORAGE_BUCKET } from "./supabase";
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
@@ -132,6 +134,16 @@ export interface SocialLinkRow {
   url: string;
   is_published: number;
   sort_order: number;
+}
+
+export interface AdvertisementRow {
+  id: number;
+  image_url: string;
+  storage_path: string;
+  title: string;
+  is_active: number;
+  sort_order: number;
+  created_at?: string;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1313,4 +1325,158 @@ export async function deleteSocialLink(id: number): Promise<void> {
   }
   const db = getDb();
   db.prepare("DELETE FROM social_links WHERE id = ?").run(id);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Advertisements                                                             */
+/* -------------------------------------------------------------------------- */
+export async function listAdvertisements(
+  includeInactive: boolean
+): Promise<AdvertisementRow[]> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    let q = sb
+      .from("advertisements")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true });
+    if (!includeInactive) q = q.eq("is_active", 1);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return data as AdvertisementRow[];
+  }
+
+  const db = getDb();
+  const sql = includeInactive
+    ? "SELECT * FROM advertisements ORDER BY sort_order ASC, id ASC"
+    : "SELECT * FROM advertisements WHERE is_active = 1 ORDER BY sort_order ASC, id ASC";
+  return db
+    .prepare(sql)
+    .all()
+    .map((r) => ({ ...r })) as unknown as AdvertisementRow[];
+}
+
+export async function createAdvertisement(input: {
+  image_url: string;
+  storage_path: string;
+  title: string;
+  is_active: number;
+  sort_order: number;
+}): Promise<AdvertisementRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("advertisements")
+      .insert(input)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as AdvertisementRow;
+  }
+
+  const db = getDb();
+  const res = db
+    .prepare(
+      "INSERT INTO advertisements (image_url, storage_path, title, is_active, sort_order) VALUES (?, ?, ?, ?, ?)"
+    )
+    .run(
+      input.image_url,
+      input.storage_path,
+      input.title,
+      input.is_active,
+      input.sort_order
+    );
+  const row = db
+    .prepare("SELECT * FROM advertisements WHERE id = ?")
+    .get(Number(res.lastInsertRowid));
+  return { ...row } as unknown as AdvertisementRow;
+}
+
+export async function updateAdvertisement(
+  id: number,
+  input: {
+    title?: string;
+    is_active?: number;
+    sort_order?: number;
+  }
+): Promise<AdvertisementRow> {
+  const updates: Record<string, unknown> = {};
+  if (input.title !== undefined) updates.title = input.title;
+  if (input.is_active !== undefined) updates.is_active = input.is_active;
+  if (input.sort_order !== undefined) updates.sort_order = input.sort_order;
+
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("advertisements")
+      .update(updates)
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as AdvertisementRow;
+  }
+
+  const db = getDb();
+  const existing = db
+    .prepare("SELECT * FROM advertisements WHERE id = ?")
+    .get(id) as unknown as AdvertisementRow | undefined;
+  if (!existing) throw new Error("Advertisement not found");
+
+  db.prepare(
+    "UPDATE advertisements SET title = ?, is_active = ?, sort_order = ? WHERE id = ?"
+  ).run(
+    input.title !== undefined ? input.title : existing.title,
+    input.is_active !== undefined ? input.is_active : existing.is_active,
+    input.sort_order !== undefined ? input.sort_order : existing.sort_order,
+    id
+  );
+  const row = db.prepare("SELECT * FROM advertisements WHERE id = ?").get(id);
+  return { ...row } as unknown as AdvertisementRow;
+}
+
+export async function deleteAdvertisement(id: number): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data: row } = await sb
+      .from("advertisements")
+      .select("image_url, storage_path")
+      .eq("id", id)
+      .maybeSingle();
+
+    const { error } = await sb.from("advertisements").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+
+    if (row) {
+      const storagePath =
+        (row.storage_path as string) ||
+        String(row.image_url || "").split(`/${STORAGE_BUCKET}/`)[1] ||
+        "";
+      if (storagePath) {
+        await sb.storage.from(STORAGE_BUCKET).remove([storagePath]).catch(() => {});
+      }
+    }
+    return;
+  }
+
+  const db = getDb();
+  const row = db
+    .prepare("SELECT image_url, storage_path FROM advertisements WHERE id = ?")
+    .get(id) as { image_url?: string; storage_path?: string } | undefined;
+
+  db.prepare("DELETE FROM advertisements WHERE id = ?").run(id);
+
+  if (row) {
+    const filename =
+      row.storage_path ||
+      String(row.image_url || "").split("/api/uploads/")[1] ||
+      "";
+    const safeName = path.basename(filename);
+    if (safeName) {
+      const target = path.join(UPLOADS_DIR, safeName);
+      if (fs.existsSync(target)) {
+        fs.unlinkSync(target);
+      }
+    }
+  }
 }

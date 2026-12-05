@@ -11,8 +11,8 @@ import {
   MapPin,
   User,
 } from "lucide-react";
+import PublicHeader from "@/components/PublicHeader";
 import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
 import { getBiography, listArticles, listInstitutions } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -23,40 +23,6 @@ export const metadata: Metadata = {
     "Detailed biography, education, teachers, teaching career, and organizational responsibilities of Usthad Muhammad Sa‘adi Valanchery.",
   alternates: { canonical: "/biography" },
 };
-
-interface BiographyRow {
-  full_name: string;
-  date_of_birth: string;
-  birthplace: string;
-  native_place: string;
-  family_background: string;
-  general_education: string;
-  islamic_education: string;
-  teachers_mentors: string;
-  qualifications: string;
-  teaching_career: string;
-  religious_activities: string;
-  organizational_responsibilities: string;
-  achievements: string;
-  additional_notes: string;
-}
-
-interface InstitutionalRow {
-  id: number;
-  organization_name: string;
-  role_title: string;
-  period: string;
-  description: string;
-}
-
-interface ArticleRow {
-  id: number;
-  title: string;
-  category: string;
-  summary: string;
-  content: string;
-  published_date: string;
-}
 
 export default async function BiographyPage() {
   const [bio, institutions, articles] = await Promise.all([
@@ -90,32 +56,32 @@ export default async function BiographyPage() {
   ].filter((s) => s.value && s.value.trim().length > 0);
 
   return (
-    <div className="ref-bg-gradient flex min-h-screen flex-col text-white">
-      <SiteHeader />
+    <div className="flex min-h-screen flex-col bg-[#F4F7FC] text-[#0F2A78]">
+      <PublicHeader />
 
       <main className="flex-1">
         <section className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
-          <div className="ref-glass-card rounded-3xl p-6 sm:p-8">
+          <div className="white-ui-card rounded-3xl p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-4">
-                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-lg">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B5ED7] to-[#2563EB] text-white shadow-md">
                   <User className="h-6 w-6" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6EE7B7]">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5ED7]">
                     Scholarly Profile
                   </span>
-                  <h1 className="mt-1 text-3xl font-extrabold text-white sm:text-4xl">
+                  <h1 className="mt-1 text-3xl font-extrabold text-[#0F2A78] sm:text-4xl">
                     Biography (ജീവചരിത്രം)
                   </h1>
-                  <p className="mt-1.5 text-sm font-medium text-[#6EE7B7]">
+                  <p className="mt-1.5 text-sm font-bold text-[#0B5ED7]">
                     MUHAMMAD SA‘ADI VALANCHERY • മുഹമ്മദ് സഅദി വളാഞ്ചേരി
                   </p>
                 </div>
               </div>
               <Link
                 href="/"
-                className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#10B981] active:scale-95"
+                className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-5 py-2.5 text-xs font-bold text-[#0B5ED7] transition hover:bg-[#0B5ED7] hover:text-white active:scale-95"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Home</span>
@@ -126,9 +92,9 @@ export default async function BiographyPage() {
 
         <section className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
           {/* Key Personal Facts */}
-          <div className="ref-glass-card rounded-3xl p-6">
-            <h2 className="flex items-center gap-2.5 text-xl font-bold text-white">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F9D68] text-white">
+          <div className="white-ui-card rounded-3xl p-6">
+            <h2 className="flex items-center gap-2.5 text-xl font-extrabold text-[#0F2A78]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#0B5ED7]">
                 <MapPin className="h-4 w-4" />
               </span>
               Personal &amp; Official Identity
@@ -137,21 +103,21 @@ export default async function BiographyPage() {
               {personalFacts.map((fact) => (
                 <div
                   key={fact.label}
-                  className="rounded-2xl border border-white/15 bg-white/5 p-4"
+                  className="rounded-2xl border border-slate-100 bg-[#F4F7FC] p-4"
                 >
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6EE7B7]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0B5ED7]">
                     {fact.label}
                   </p>
-                  <p className="mt-1 text-sm font-bold text-white">
+                  <p className="mt-1 text-sm font-bold text-[#0F2A78]">
                     {fact.value}
                   </p>
                 </div>
               ))}
-              <div className="rounded-2xl border border-[#10B981]/35 bg-[#10B981]/10 p-4 sm:col-span-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6EE7B7]">
+              <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 sm:col-span-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0B5ED7]">
                   Official Designation
                 </p>
-                <p className="mt-1 text-sm font-bold text-white">
+                <p className="mt-1 text-sm font-bold text-[#0F2A78]">
                   Islamic Scholar &amp; Religious Educator • Vice President, Kasaragod District Jamiyyathul Mudarriseen (വൈസ് പ്രസിഡണ്ട്, കാസർകോഡ് ജില്ലാ ജംഈയ്യത്തുൽ മുദരിസീൻ)
                 </p>
               </div>
@@ -160,11 +126,11 @@ export default async function BiographyPage() {
 
           {/* Detailed Biography Sections */}
           {detailedSections.length === 0 ? (
-            <div className="ref-glass-card flex flex-col items-center justify-center rounded-3xl px-6 py-12 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F9D68] text-white">
+            <div className="white-ui-card flex flex-col items-center justify-center rounded-3xl px-6 py-12 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#0B5ED7]">
                 <BookOpen className="h-7 w-7" />
               </div>
-              <p className="mt-4 max-w-md text-sm font-medium text-slate-300">
+              <p className="mt-4 max-w-md text-sm font-medium text-slate-600">
                 Detailed biography sections (education, teachers, teaching career, religious activities, and achievements) can be added anytime via the Admin Panel.
               </p>
             </div>
@@ -173,16 +139,16 @@ export default async function BiographyPage() {
               {detailedSections.map((sec) => {
                 const Icon = sec.icon;
                 return (
-                  <article key={sec.label} className="ref-glass-card rounded-3xl p-6">
+                  <article key={sec.label} className="white-ui-card rounded-3xl p-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-md">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#0B5ED7]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <h2 className="text-lg font-bold text-white">
+                      <h2 className="text-lg font-extrabold text-[#0F2A78]">
                         {sec.label}
                       </h2>
                     </div>
-                    <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-200">
+                    <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">
                       {sec.value}
                     </p>
                   </article>
@@ -194,25 +160,25 @@ export default async function BiographyPage() {
           {/* Institutional Responsibilities */}
           {institutions.length > 0 && (
             <div>
-              <h2 className="mb-5 text-2xl font-bold text-[#6EE7B7]">
+              <h2 className="mb-5 text-2xl font-extrabold text-[#0F2A78]">
                 Institutional &amp; Organizational Roles
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {institutions.map((inst) => (
-                  <div key={inst.id} className="ref-glass-card rounded-3xl p-5">
-                    <span className="inline-block rounded-full bg-[#10B981]/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#6EE7B7]">
+                  <div key={inst.id} className="white-ui-card rounded-3xl p-5">
+                    <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0B5ED7]">
                       {inst.period || "Responsibility"}
                     </span>
-                    <h3 className="mt-2 text-lg font-bold text-white">
+                    <h3 className="mt-2 text-lg font-extrabold text-[#0F2A78]">
                       {inst.organization_name}
                     </h3>
                     {inst.role_title && (
-                      <p className="mt-0.5 text-sm font-semibold text-slate-200">
+                      <p className="mt-0.5 text-sm font-semibold text-slate-700">
                         {inst.role_title}
                       </p>
                     )}
                     {inst.description && (
-                      <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-300">
+                      <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-600">
                         {inst.description}
                       </p>
                     )}
@@ -225,32 +191,32 @@ export default async function BiographyPage() {
           {/* Articles */}
           {articles.length > 0 && (
             <div>
-              <h2 className="mb-5 text-2xl font-bold text-[#6EE7B7]">
+              <h2 className="mb-5 text-2xl font-extrabold text-[#0F2A78]">
                 Articles &amp; Writings
               </h2>
               <div className="space-y-4">
                 {articles.map((art) => (
-                  <article key={art.id} className="ref-glass-card rounded-3xl p-6">
+                  <article key={art.id} className="white-ui-card rounded-3xl p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full bg-[#10B981]/20 px-3 py-1 text-xs font-bold text-[#6EE7B7]">
+                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#0B5ED7]">
                         {art.category}
                       </span>
                       {art.published_date && (
-                        <span className="text-xs font-medium text-slate-400">
+                        <span className="text-xs font-medium text-slate-500">
                           {art.published_date}
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-3 text-xl font-bold text-white">
+                    <h3 className="mt-3 text-xl font-extrabold text-[#0F2A78]">
                       {art.title}
                     </h3>
                     {art.summary && (
-                      <p className="mt-2 text-sm font-medium text-slate-300">
+                      <p className="mt-2 text-sm font-semibold text-slate-600">
                         {art.summary}
                       </p>
                     )}
                     {art.content && (
-                      <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-200">
+                      <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">
                         {art.content}
                       </p>
                     )}

@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Official portfolio, biography, gallery, Dars, Hifzul Quran College, and Islamic classes of Muhammad Sa‘adi Valanchery.",
     start_url: "/",
     display: "standalone",
-    background_color: "#061522",
-    theme_color: "#061522",
+    background_color: "#F4F7FC",
+    theme_color: "#0B5ED7",
     icons: [
       {
         src: "/favicon.ico",

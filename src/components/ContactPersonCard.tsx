@@ -32,28 +32,28 @@ export default function ContactPersonCard({
   const telNumber = phone ? formatTelNumber(phone) : "";
 
   return (
-    <div className="ref-glass-card rounded-3xl p-6">
+    <div className="white-ui-card rounded-3xl p-5 sm:p-6">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-md">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#0B5ED7]">
             <UserCheck className="h-6 w-6" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6EE7B7]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0B5ED7]">
               {heading}
             </span>
             {name && (
-              <h2 className="mt-1 text-lg font-bold text-white sm:text-xl">
+              <h2 className="mt-1 text-lg font-extrabold text-[#0F2A78] sm:text-xl">
                 {name}
               </h2>
             )}
             {role && (
-              <p className="mt-0.5 text-sm font-semibold text-[#6EE7B7]">
+              <p className="mt-0.5 text-sm font-semibold text-[#0B5ED7]">
                 {role}
               </p>
             )}
             {phone && (
-              <p className="mt-1 text-xs font-medium text-slate-300">{phone}</p>
+              <p className="mt-1 text-xs font-semibold text-slate-500">{phone}</p>
             )}
           </div>
         </div>
@@ -64,7 +64,7 @@ export default function ContactPersonCard({
               href={`https://wa.me/${waDigits}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#22C55E] px-5 py-3 text-xs font-bold text-white shadow-[0_6px_18px_rgba(34,197,94,0.35)] transition hover:bg-[#16A34A] active:scale-95 sm:text-sm"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#22C55E] px-5 py-3 text-xs font-bold text-white shadow-[0_6px_18px_rgba(34,197,94,0.3)] transition hover:bg-[#16A34A] active:scale-95 sm:text-sm"
             >
               <MessageCircle className="h-4 w-4 shrink-0" />
               <span>WhatsApp</span>
@@ -72,7 +72,7 @@ export default function ContactPersonCard({
 
             <a
               href={`tel:${telNumber}`}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-xs font-bold text-white shadow-[0_6px_18px_rgba(37,99,235,0.4)] transition hover:bg-[#1D4ED8] active:scale-95 sm:text-sm"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-xs font-bold text-white shadow-[0_6px_18px_rgba(37,99,235,0.35)] transition hover:bg-[#1D4ED8] active:scale-95 sm:text-sm"
             >
               <Phone className="h-4 w-4 shrink-0" />
               <span>Call Now</span>

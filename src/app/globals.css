@@ -1,12 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --bg-navy: #061523;
-  --bg-teal: #0b363a;
-  --bg-deep: #071e26;
-  --mint: #6ee7b7;
-  --emerald: #10b981;
-  --emerald-dark: #0e9f6e;
+  --bg-page: #f4f7fc;
+  --navy-title: #0f2a78;
+  --royal-blue: #0b5ed7;
+  --sky-blue: #2563eb;
+  --card-border: rgba(15, 42, 120, 0.08);
 }
 
 @layer base {
@@ -17,9 +16,8 @@
     overscroll-behavior-x: none;
     touch-action: pan-y;
     -webkit-text-size-adjust: 100%;
-    background: radial-gradient(circle at 85% 30%, #0d4644 0%, #09252e 45%, #061522 100%);
-    background-attachment: fixed;
-    color: #ffffff;
+    background-color: var(--bg-page);
+    color: #0f2a78;
     font-family: "Plus Jakarta Sans", "Noto Sans Malayalam", system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
@@ -41,44 +39,41 @@
   }
 }
 
-.ref-bg-gradient {
-  background: radial-gradient(circle at 85% 25%, #0e4a47 0%, #092630 48%, #061522 100%);
+.white-ui-header-bg {
+  background: linear-gradient(135deg, #0759c5 0%, #1976d2 55%, #2b8be6 100%);
 }
 
-.ref-glass-card {
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+.white-ui-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 42, 120, 0.08);
+  box-shadow: 0 6px 24px rgba(15, 42, 120, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.ref-glass-card:hover {
-  border-color: rgba(110, 231, 183, 0.35);
-  background: rgba(255, 255, 255, 0.08);
+.white-ui-card:hover {
+  border-color: rgba(11, 94, 215, 0.25);
+  box-shadow: 0 12px 30px rgba(11, 94, 215, 0.1);
 }
 
-.ref-glass-badge {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(10px);
+.white-ui-pill {
+  background: #ffffff;
+  border: 1px solid rgba(15, 42, 120, 0.08);
+  box-shadow: 0 4px 16px rgba(15, 42, 120, 0.05);
 }
 
-.ref-btn-emerald {
-  background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+.white-ui-btn-blue {
+  background: linear-gradient(135deg, #0b5ed7 0%, #2563eb 100%);
   color: #ffffff;
-  box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.5);
+  box-shadow: 0 8px 20px -6px rgba(11, 94, 215, 0.5);
   transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
 }
 
-.ref-btn-emerald:hover {
-  filter: brightness(1.08);
+.white-ui-btn-blue:hover {
+  filter: brightness(1.06);
   transform: translateY(-1px);
 }
 
-.ref-btn-emerald:active {
+.white-ui-btn-blue:active {
   transform: scale(0.97);
 }
 
