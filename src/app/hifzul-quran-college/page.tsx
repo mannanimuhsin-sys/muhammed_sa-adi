@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
+  ArrowLeft,
   BookOpenCheck,
   Building2,
+  Camera,
   Compass,
   GraduationCap,
   History,
@@ -52,7 +55,8 @@ export default function HifzulQuranCollegePage() {
     .prepare(
       "SELECT id, title, description, image_url FROM college_photos WHERE is_published = 1 ORDER BY created_at DESC, id DESC"
     )
-    .all() as unknown as CollegePhotoRow[];
+    .all()
+    .map((r) => ({ ...r })) as unknown as CollegePhotoRow[];
 
   const videos = db
     .prepare(
@@ -81,36 +85,61 @@ export default function HifzulQuranCollegePage() {
   ].filter((sec) => sec.value && sec.value.trim().length > 0);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4F6FA]">
+    <div className="flex min-h-screen flex-col bg-[#F1F5F9]">
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="bg-[#0B1F3A] py-12 text-white islamic-pattern">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4B46A]">
-              Institutional Profile
-            </span>
-            <h1 className="font-display mt-2 text-3xl font-bold sm:text-4xl">
-              {info?.college_name || "Hifzul Quran College (ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്)"}
-            </h1>
-            {info?.location && (
-              <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-slate-300">
-                <MapPin className="h-4 w-4 text-[#D4B46A]" />
-                {info.location}
-              </p>
-            )}
+        {/* College Profile Card Header */}
+        <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+          <div className="relative overflow-hidden rounded-3xl border border-[#C8A253]/35 app-gradient-hero p-6 text-white shadow-xl sm:p-9">
+            <div className="islamic-pattern pointer-events-none absolute inset-0 opacity-60" />
+            <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-4">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#C8A253] to-[#E2C275] text-[#071426] shadow-lg">
+                  <Building2 className="h-6 w-6" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E2C275]">
+                    Institutional Profile
+                  </span>
+                  <h1 className="font-display mt-1 text-2xl font-bold sm:text-4xl">
+                    {info?.college_name || "Hifzul Quran College"}
+                  </h1>
+                  <p className="mt-1 text-base font-semibold text-[#E2C275]">
+                    ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്
+                  </p>
+                  {info?.location && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-slate-200">
+                      <MapPin className="h-3.5 w-3.5 text-[#E2C275]" />
+                      {info.location}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <Link
+                href="/"
+                className="inline-flex w-fit items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-[#C8A253] hover:text-[#071426] active:scale-95"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Home</span>
+              </Link>
+            </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
+        <section className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+          {/* Institutional Details */}
           {textSections.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
-              <p className="text-sm font-medium text-slate-600">
+            <div className="app-card flex flex-col items-center justify-center rounded-3xl px-6 py-12 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#153A6E] to-[#0D6E6E] text-[#E2C275] shadow-md">
+                <Building2 className="h-7 w-7" />
+              </div>
+              <p className="mt-4 max-w-md text-sm font-medium text-slate-600">
                 Institutional details for Hifzul Quran College can be added and updated anytime from the Admin Panel.
               </p>
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               {textSections.map((sec) => {
                 const Icon = sec.icon;
                 return (
@@ -119,7 +148,7 @@ export default function HifzulQuranCollegePage() {
                     className="app-card rounded-3xl p-6"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1F3A] text-[#D4B46A]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#153A6E] to-[#0D6E6E] text-[#E2C275] shadow-md">
                         <Icon className="h-5 w-5" />
                       </div>
                       <h2 className="font-display text-lg font-bold text-[#0B1F3A]">
@@ -137,19 +166,24 @@ export default function HifzulQuranCollegePage() {
 
           {/* Institutional Photographs */}
           <div>
-            <h2 className="font-display mb-6 text-2xl font-bold text-[#0B1F3A]">
+            <h2 className="font-display mb-5 text-2xl font-bold text-[#0B1F3A]">
               Photographs
             </h2>
             {photos.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center text-sm text-slate-500">
-                No institutional photographs uploaded yet.
+              <div className="app-card flex flex-col items-center justify-center rounded-3xl px-6 py-10 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#153A6E] to-[#0D6E6E] text-[#E2C275]">
+                  <Camera className="h-6 w-6" />
+                </div>
+                <p className="mt-3 text-sm font-medium text-slate-600">
+                  No institutional photographs uploaded yet.
+                </p>
               </div>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {photos.map((photo) => (
                   <div
                     key={photo.id}
-                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    className="app-card overflow-hidden rounded-3xl"
                   >
                     <div className="aspect-[4/3] overflow-hidden bg-slate-100">
                       <img
@@ -160,11 +194,11 @@ export default function HifzulQuranCollegePage() {
                       />
                     </div>
                     <div className="p-4">
-                      <h3 className="font-display text-base font-semibold text-[#0B1F3A]">
+                      <h3 className="font-display text-base font-bold text-[#0B1F3A]">
                         {photo.title}
                       </h3>
                       {photo.description && (
-                        <p className="mt-1 text-xs text-slate-600">
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">
                           {photo.description}
                         </p>
                       )}
@@ -177,7 +211,7 @@ export default function HifzulQuranCollegePage() {
 
           {/* Relevant Videos */}
           <div>
-            <h2 className="font-display mb-6 text-2xl font-bold text-[#0B1F3A]">
+            <h2 className="font-display mb-5 text-2xl font-bold text-[#0B1F3A]">
               Relevant Videos
             </h2>
             <VideoLibraryClient

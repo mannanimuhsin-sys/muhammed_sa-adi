@@ -1,7 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, FolderOpen, X, ZoomIn } from "lucide-react";
+import {
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FolderOpen,
+  X,
+  ZoomIn,
+} from "lucide-react";
 import { GALLERY_CATEGORIES, GALLERY_CATEGORY_LABELS_ML } from "@/lib/constants";
 
 export interface GalleryPhotoItem {
@@ -55,16 +63,16 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
 
   return (
     <div>
-      {/* Filters */}
-      <div className="mb-8 space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2">
+      {/* App-Style Category & Album Filters */}
+      <div className="app-card mb-8 space-y-4 rounded-3xl p-4 sm:p-5">
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0">
           <button
             type="button"
             onClick={() => setSelectedCategory("All")}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+            className={`shrink-0 rounded-2xl px-4 py-2 text-xs font-bold transition active:scale-95 ${
               selectedCategory === "All"
-                ? "bg-[#0B1F3A] text-[#D4B46A] shadow-sm"
-                : "border border-slate-200 bg-white text-slate-700 hover:border-[#C8A253]"
+                ? "app-gradient-royal shadow-md"
+                : "border border-slate-200 bg-[#F8FAFC] text-[#0B1F3A] hover:border-[#C8A253]"
             }`}
           >
             All Categories
@@ -74,10 +82,10 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`shrink-0 rounded-2xl px-4 py-2 text-xs font-bold transition active:scale-95 ${
                 selectedCategory === cat
-                  ? "bg-[#0B1F3A] text-[#D4B46A] shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-700 hover:border-[#C8A253]"
+                  ? "app-gradient-royal shadow-md"
+                  : "border border-slate-200 bg-[#F8FAFC] text-[#0B1F3A] hover:border-[#C8A253]"
               }`}
             >
               {cat}
@@ -86,15 +94,15 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
         </div>
 
         {albums.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1F3A]">
-              <FolderOpen className="h-4 w-4 text-[#C8A253]" />
+          <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B1F3A]">
+              <FolderOpen className="h-4 w-4 text-[#0D6E6E]" />
               Album:
             </span>
             <select
               value={selectedAlbumId}
               onChange={(e) => setSelectedAlbumId(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-[#0B1F3A] outline-none focus:border-[#C8A253]"
+              className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] outline-none focus:border-[#0D6E6E]"
             >
               <option value="All">All Albums</option>
               {albums.map((a) => (
@@ -109,8 +117,11 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
 
       {/* Photo Grid */}
       {filteredPhotos.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
-          <p className="text-sm font-medium text-slate-600">
+        <div className="app-card flex flex-col items-center justify-center rounded-3xl px-6 py-16 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#153A6E] to-[#0D6E6E] text-[#E2C275] shadow-md">
+            <Camera className="h-7 w-7" />
+          </div>
+          <p className="mt-4 max-w-md text-sm font-medium text-slate-600">
             No photographs published in this category yet. Photographs uploaded via the Admin Panel will appear here.
           </p>
         </div>
@@ -119,7 +130,7 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
           {filteredPhotos.map((photo, idx) => (
             <div
               key={photo.id}
-              className="app-card group overflow-hidden rounded-3xl"
+              className="app-card group flex flex-col justify-between overflow-hidden rounded-3xl"
             >
               <button
                 type="button"
@@ -132,45 +143,54 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 flex items-center justify-center bg-[#061326]/0 transition group-hover:bg-[#061326]/30">
-                  <span className="flex h-11 w-11 scale-90 items-center justify-center rounded-full bg-[#0B1F3A]/90 text-[#D4B46A] opacity-0 shadow-lg transition group-hover:scale-100 group-hover:opacity-100">
+                <div className="absolute inset-0 flex items-center justify-center bg-[#071426]/0 transition group-hover:bg-[#071426]/30">
+                  <span className="flex h-12 w-12 scale-90 items-center justify-center rounded-2xl bg-[#071426]/90 text-[#E2C275] opacity-0 shadow-xl transition group-hover:scale-100 group-hover:opacity-100">
                     <ZoomIn className="h-5 w-5" />
                   </span>
                 </div>
+                <span className="absolute left-3 top-3 rounded-xl bg-[#071426]/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#E2C275] backdrop-blur-md">
+                  {photo.category}
+                </span>
               </button>
 
-              <div className="p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B38B3A]">
-                      {photo.category}
-                    </span>
-                    <h3 className="font-display mt-0.5 text-base font-semibold text-[#0B1F3A]">
-                      {photo.title}
-                    </h3>
-                  </div>
+              <div className="flex flex-1 flex-col justify-between p-4">
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#0B1F3A]">
+                    {photo.title}
+                  </h3>
+                  {photo.description && (
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                      {photo.description}
+                    </p>
+                  )}
+                  {photo.album_title && (
+                    <p className="mt-2 text-[11px] font-medium text-[#0D6E6E]">
+                      Album: {photo.album_title}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-4 flex items-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIndex(idx)}
+                    className="app-gradient-royal inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5 text-[#E2C275]" />
+                    <span>View</span>
+                  </button>
                   {photo.allow_download === 1 && (
                     <a
                       href={getDownloadHref(photo.image_url)}
                       download
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-[#0B1F3A] transition hover:border-[#C8A253] hover:bg-[#F7F0DF]/40"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C8A253]/50 bg-[#FBF5E6] px-3.5 py-2.5 text-xs font-bold text-[#0B1F3A] transition hover:bg-[#C8A253] active:scale-95"
                       title="Download original photograph"
                     >
-                      <Download className="h-3.5 w-3.5 text-[#C8A253]" />
-                      Save
+                      <Download className="h-3.5 w-3.5 text-[#B88E3A]" />
+                      <span>Save</span>
                     </a>
                   )}
                 </div>
-                {photo.description && (
-                  <p className="mt-1.5 line-clamp-2 text-xs text-slate-600">
-                    {photo.description}
-                  </p>
-                )}
-                {photo.album_title && (
-                  <p className="mt-2 text-[11px] text-slate-500">
-                    Album: {photo.album_title}
-                  </p>
-                )}
               </div>
             </div>
           ))}
@@ -180,38 +200,38 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
       {/* Fullscreen Lightbox */}
       {activePhoto && lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex flex-col bg-[#061326]/95 text-white backdrop-blur-md"
+          className="fixed inset-0 z-50 flex flex-col bg-[#050F1E]/95 text-white backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.title}
         >
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-6">
-            <div>
-              <p className="text-xs text-[#D4B46A]">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#071426]/90 px-4 py-3 sm:px-6">
+            <div className="min-w-0 pr-3">
+              <p className="truncate text-xs font-semibold text-[#E2C275]">
                 {activePhoto.category}
                 {GALLERY_CATEGORY_LABELS_ML[activePhoto.category]
                   ? ` • ${GALLERY_CATEGORY_LABELS_ML[activePhoto.category]}`
                   : ""}
               </p>
-              <h3 className="font-display text-base font-semibold sm:text-lg">
+              <h3 className="font-display truncate text-base font-bold sm:text-lg">
                 {activePhoto.title}
               </h3>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               {activePhoto.allow_download === 1 && (
                 <a
                   href={getDownloadHref(activePhoto.image_url)}
                   download
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#C8A253]/50 bg-[#C8A253]/15 px-3 py-1.5 text-xs font-medium text-[#D4B46A] transition hover:bg-[#C8A253] hover:text-[#0B1F3A]"
+                  className="app-gradient-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
                 >
                   <Download className="h-4 w-4" />
-                  Download
+                  <span>Download</span>
                 </a>
               )}
               <button
                 type="button"
                 onClick={() => setLightboxIndex(null)}
-                className="rounded-lg border border-white/15 p-2 text-slate-200 hover:bg-white/10"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 hover:bg-white/20"
                 aria-label="Close lightbox"
               >
                 <X className="h-5 w-5" />
@@ -229,7 +249,7 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
                       filteredPhotos.length
                   )
                 }
-                className="absolute left-3 z-10 rounded-full border border-white/20 bg-[#0B1F3A]/80 p-2.5 text-white hover:bg-[#C8A253] hover:text-[#0B1F3A]"
+                className="absolute left-3 z-10 rounded-2xl border border-white/20 bg-[#071426]/85 p-3 text-white shadow-lg transition hover:bg-[#C8A253] hover:text-[#071426]"
                 aria-label="Previous photograph"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -239,7 +259,7 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
             <img
               src={activePhoto.image_url}
               alt={activePhoto.title}
-              className="max-h-[75vh] max-w-full rounded-lg object-contain shadow-2xl"
+              className="max-h-[75vh] max-w-full rounded-2xl object-contain shadow-2xl"
             />
 
             {filteredPhotos.length > 1 && (
@@ -248,7 +268,7 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
                 onClick={() =>
                   setLightboxIndex((lightboxIndex + 1) % filteredPhotos.length)
                 }
-                className="absolute right-3 z-10 rounded-full border border-white/20 bg-[#0B1F3A]/80 p-2.5 text-white hover:bg-[#C8A253] hover:text-[#0B1F3A]"
+                className="absolute right-3 z-10 rounded-2xl border border-white/20 bg-[#071426]/85 p-3 text-white shadow-lg transition hover:bg-[#C8A253] hover:text-[#071426]"
                 aria-label="Next photograph"
               >
                 <ChevronRight className="h-5 w-5" />
@@ -257,7 +277,7 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
           </div>
 
           {activePhoto.description && (
-            <div className="border-t border-white/10 bg-[#08172C] px-6 py-3 text-center text-sm text-slate-300">
+            <div className="border-t border-white/10 bg-[#071426] px-6 py-3 text-center text-sm text-slate-300">
               {activePhoto.description}
             </div>
           )}
