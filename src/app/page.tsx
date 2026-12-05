@@ -2,14 +2,15 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  BadgeCheck,
   BookOpen,
   Building2,
   Camera,
   PlayCircle,
-  Sparkles,
+  ShieldCheck,
   User,
 } from "lucide-react";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter, { getSocialButtonConfig } from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { getDb } from "@/lib/db";
 
@@ -24,50 +25,47 @@ interface SiteProfileRow {
   official_photo_url: string;
 }
 
+interface SocialLinkRow {
+  id: number;
+  platform: string;
+  label: string;
+  url: string;
+}
+
+interface InstitutionRow {
+  id: number;
+  organization_name: string;
+  role_title: string;
+}
+
 const MAIN_SECTIONS = [
   {
     number: "01",
     title: "Gallery",
     subtitle: "Official & Event Photographs",
-    description:
-      "Curated high-resolution albums of official portraits, religious programmes, public lectures, and institutional moments.",
     href: "/gallery",
     icon: Camera,
-    cta: "Open Gallery",
-    badgeClass: "from-[#153A6E] to-[#0B1F3A] text-[#E2C275]",
   },
   {
     number: "02",
     title: "Dars (ദർസ്)",
     subtitle: "Traditional Dars Lessons",
-    description:
-      "Structured Islamic Dars lessons and classical text studies available to watch directly inside this application.",
     href: "/dars",
     icon: BookOpen,
-    cta: "Open Dars",
-    badgeClass: "from-[#0D6E6E] to-[#0B1F3A] text-[#E2C275]",
   },
   {
     number: "03",
     title: "Hifzul Quran College (ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്)",
     subtitle: "Institutional Profile & Activities",
-    description:
-      "Explore the institutional history, objectives, academic programmes, photographs, and educational activities.",
     href: "/hifzul-quran-college",
     icon: Building2,
-    cta: "Explore College",
-    badgeClass: "from-[#0B1F3A] to-[#0D6E6E] text-[#E2C275]",
   },
   {
     number: "04",
     title: "Class",
     subtitle: "Islamic Classes & Lecture Library",
-    description:
-      "Complete library of Islamic classes, scholarly discourses, and educational video lectures playable in-app.",
     href: "/class",
     icon: PlayCircle,
-    cta: "Open Classes",
-    badgeClass: "from-[#153A6E] to-[#0D6E6E] text-[#E2C275]",
   },
 ] as const;
 
@@ -77,174 +75,196 @@ export default function HomePage() {
     .prepare("SELECT * FROM site_profile WHERE id = 1")
     .get() as unknown as SiteProfileRow;
 
+  const socialLinks = db
+    .prepare(
+      "SELECT id, platform, label, url FROM social_links WHERE is_published = 1 ORDER BY sort_order ASC, id ASC"
+    )
+    .all()
+    .map((r) => ({ ...r })) as unknown as SocialLinkRow[];
+
+  const institutions = db
+    .prepare(
+      "SELECT id, organization_name, role_title FROM institutional_info WHERE is_published = 1 ORDER BY id DESC"
+    )
+    .all()
+    .map((r) => ({ ...r })) as unknown as InstitutionRow[];
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#F1F5F9]">
+    <div className="ref-bg-gradient flex min-h-screen flex-col text-white">
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Portfolio App Hero Screen */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#071426] via-[#0F2C59] to-[#F1F5F9] pb-8 pt-5 sm:pb-12 sm:pt-8">
-          <div className="islamic-pattern pointer-events-none absolute inset-0 opacity-75" />
-
-          <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="overflow-hidden rounded-[2rem] border border-[#C8A253]/40 app-gradient-hero p-5 text-white shadow-[0_24px_60px_-15px_rgba(7,20,38,0.6)] sm:p-9 lg:p-12">
-              <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-                {/* Premium Profile Photo Card */}
-                <div className="flex justify-center lg:col-span-5 lg:justify-end">
-                  <div className="relative w-full max-w-[270px] sm:max-w-[300px]">
-                    <div className="absolute -inset-2.5 rounded-[2.2rem] bg-gradient-to-br from-[#E2C275]/40 via-[#0D6E6E]/30 to-[#153A6E]/40 blur-md" />
-                    <div className="relative overflow-hidden rounded-[2rem] border-2 border-[#E2C275]/80 bg-[#0B1F3A] p-2 shadow-2xl">
-                      <div className="aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-[#153A6E] to-[#071426]">
-                        {profile?.official_photo_url ? (
-                          <img
-                            src={profile.official_photo_url}
-                            alt={
-                              profile.full_name_en ||
-                              "Muhammad Sa‘adi Valanchery"
-                            }
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-                            <div className="flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-[#E2C275]/75 bg-gradient-to-br from-[#153A6E] to-[#0D6E6E] font-display text-3xl font-bold tracking-widest text-[#E2C275] shadow-xl">
-                              MS
-                            </div>
-                            <p className="mt-5 font-display text-sm font-bold tracking-wider text-[#E2C275]">
-                              MUHAMMAD SA‘ADI VALANCHERY
-                            </p>
-                            <span className="mt-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-300">
-                              Official Profile
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+        {/* Reference Hero Layout */}
+        <section className="mx-auto max-w-xl px-4 pb-8 pt-8 text-center sm:px-6 sm:pt-10">
+          {/* Circular Profile Frame with Gradient Ring & Active Green Dot */}
+          <div className="relative mx-auto inline-block">
+            <div className="h-32 w-32 rounded-full bg-gradient-to-tr from-[#E2C275] via-[#10B981] to-[#38BDF8] p-[3px] shadow-2xl sm:h-36 sm:w-36">
+              <div className="h-full w-full overflow-hidden rounded-full bg-[#071B26]">
+                {profile?.official_photo_url ? (
+                  <img
+                    src={profile.official_photo_url}
+                    alt={profile.full_name_en || "Muhammad Sa‘adi Valanchery"}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#0F353B] to-[#061522] text-3xl font-extrabold tracking-wider text-[#6EE7B7]">
+                    MS
                   </div>
-                </div>
-
-                {/* Scholar Identity & App Actions */}
-                <div className="text-center lg:col-span-7 lg:text-left">
-                  {/* Scholar Designation Badge */}
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#E2C275]/50 bg-gradient-to-r from-[#C8A253]/20 to-[#0D6E6E]/30 px-4 py-1.5 text-xs font-bold tracking-wide text-[#E2C275] shadow-sm backdrop-blur-md">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                    <span>
-                      {profile?.designation_en ||
-                        "Islamic Scholar & Religious Educator"}
-                    </span>
-                  </div>
-
-                  <h1 className="font-display mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-                    {profile?.full_name_en || "MUHAMMAD SA‘ADI VALANCHERY"}
-                  </h1>
-
-                  <p className="mt-2 text-xl font-bold text-[#E2C275] sm:text-2xl">
-                    {profile?.full_name_ml || "മുഹമ്മദ് സഅദി വളാഞ്ചേരി"}
-                  </p>
-
-                  {/* Highlighted Organizational Position Card */}
-                  <div className="mt-5 rounded-2xl border border-[#C8A253]/35 bg-white/10 p-4 text-left shadow-inner backdrop-blur-md">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#C8A253] to-[#E2C275] text-[#071426] shadow">
-                        <Award className="h-5 w-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#E2C275]">
-                          Official Position
-                        </p>
-                        <p className="mt-0.5 text-sm font-bold text-white sm:text-base">
-                          {profile?.designation_ml ||
-                            "വൈസ് പ്രസിഡണ്ട്, കാസർകോഡ് ജില്ലാ ജംഈയ്യത്തുൽ മുദരിസീൻ"}
-                        </p>
-                        <p className="mt-0.5 text-xs font-medium text-slate-300">
-                          Vice President, Kasaragod District Jamiyyathul Mudarriseen
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {profile?.short_intro && (
-                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base lg:mx-0">
-                      {profile.short_intro}
-                    </p>
-                  )}
-
-                  {/* Large App Action Button */}
-                  <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start">
-                    <Link
-                      href="/biography"
-                      className="app-gradient-btn inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-sm font-bold sm:w-auto"
-                    >
-                      <User className="h-4 w-4" />
-                      <span>Biography (ജീവചരിത്രം)</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
+            <span
+              className="absolute bottom-1.5 right-1.5 h-5 w-5 rounded-full border-[3px] border-[#071C26] bg-[#22C55E] shadow"
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Official Profile Badge */}
+          <div className="mt-5 flex justify-center">
+            <span className="ref-glass-badge inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100">
+              <BadgeCheck className="h-4 w-4 text-[#34D399]" />
+              <span>Official Scholar Profile</span>
+            </span>
+          </div>
+
+          {/* Bold Profile Name + Malayalam Name + Green Highlight Designation */}
+          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            {profile?.full_name_en || "Muhammad Sa‘adi Valanchery"}
+          </h1>
+
+          <p className="mt-1.5 text-xl font-bold text-[#6EE7B7] sm:text-2xl">
+            {profile?.full_name_ml || "മുഹമ്മദ് സഅദി വളാഞ്ചേരി"}
+          </p>
+
+          <p className="mt-3 text-xs font-bold uppercase tracking-[0.18em] text-[#34D399] sm:text-sm">
+            {profile?.designation_en || "ISLAMIC SCHOLAR & RELIGIOUS EDUCATOR"}
+          </p>
+
+          {profile?.short_intro && (
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-300">
+              {profile.short_intro}
+            </p>
+          )}
+
+          {/* Social Media Buttons Glass Box (when configured in Admin Panel) */}
+          {socialLinks.length > 0 && (
+            <div className="ref-glass-card mt-6 rounded-3xl p-4">
+              <div className="grid grid-cols-2 gap-3">
+                {socialLinks.map((link, idx) => {
+                  const cfg = getSocialButtonConfig(link.platform);
+                  const Icon = cfg.icon;
+                  const isLastOdd =
+                    socialLinks.length % 2 === 1 &&
+                    idx === socialLinks.length - 1;
+                  return (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold transition active:scale-95 ${
+                        cfg.className
+                      } ${isLastOdd ? "col-span-2" : ""}`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">
+                        {link.label || link.platform}
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Biography Action Button */}
+          <div className="mt-5 flex justify-center">
+            <Link
+              href="/biography"
+              className="ref-btn-emerald inline-flex w-full max-w-xs items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-bold"
+            >
+              <User className="h-4 w-4" />
+              <span>Biography (ജീവചരിത്രം)</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {/* Qualification & Position Badges with Icons (Reference Pill Badges) */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            <span className="ref-glass-badge inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-100">
+              <Award className="h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" />
+              <span>
+                {profile?.designation_ml ||
+                  "വൈസ് പ്രസിഡണ്ട്, കാസർകോഡ് ജില്ലാ ജംഈയ്യത്തുൽ മുദരിസീൻ"}
+              </span>
+            </span>
+
+            <span className="ref-glass-badge inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-100">
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" />
+              <span>Vice President, Kasaragod District Jamiyyathul Mudarriseen</span>
+            </span>
+
+            <span className="ref-glass-badge inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-100">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" />
+              <span>Islamic Scholar &amp; Religious Educator</span>
+            </span>
+
+            {institutions.map((inst) => (
+              <span
+                key={inst.id}
+                className="ref-glass-badge inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-100"
+              >
+                <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" />
+                <span>
+                  {inst.role_title
+                    ? `${inst.role_title} — ${inst.organization_name}`
+                    : inst.organization_name}
+                </span>
+              </span>
+            ))}
           </div>
         </section>
 
-        {/* Exactly Four Main App Module Cards */}
+        {/* Exactly Four Main Navigation Sections in Reference Glass Cards */}
         <section
-          className="mx-auto max-w-6xl px-4 pb-10 pt-2 sm:px-6 sm:pb-14"
+          className="mx-auto max-w-4xl px-4 pb-10 pt-2 sm:px-6"
           aria-labelledby="main-sections-heading"
         >
-          <div className="mb-6 flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-            <div>
-              <span className="inline-block rounded-full bg-[#0D6E6E]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#0D6E6E]">
-                Portfolio App Sections
-              </span>
-              <h2
-                id="main-sections-heading"
-                className="font-display mt-2 text-2xl font-bold text-[#0B1F3A] sm:text-3xl"
-              >
-                Explore Sections
-              </h2>
-            </div>
+          <div className="mb-5 text-center">
+            <h2
+              id="main-sections-heading"
+              className="text-lg font-bold tracking-wide text-[#6EE7B7] sm:text-xl"
+            >
+              Explore Sections
+            </h2>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             {MAIN_SECTIONS.map((sec) => {
               const Icon = sec.icon;
               return (
-                <div
+                <Link
                   key={sec.href}
-                  className="app-card group flex flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-7"
+                  href={sec.href}
+                  className="ref-glass-card group flex items-center justify-between gap-4 rounded-2xl p-5 active:scale-[0.98]"
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <div
-                        className={`flex h-15 w-15 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${sec.badgeClass} shadow-lg`}
-                      >
-                        <Icon className="h-7 w-7" />
-                      </div>
-                      <span className="rounded-full border border-[#C8A253]/30 bg-[#FBF5E6] px-3 py-1 font-display text-xs font-bold text-[#B88E3A]">
-                        {sec.number}
-                      </span>
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0F9D68] text-white shadow-md transition group-hover:bg-[#10B981]">
+                      <Icon className="h-6 w-6" />
                     </div>
-
-                    <h3 className="font-display mt-5 text-xl font-bold text-[#0B1F3A] sm:text-2xl">
-                      {sec.title}
-                    </h3>
-                    <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#0D6E6E]">
-                      {sec.subtitle}
-                    </p>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                      {sec.description}
-                    </p>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#6EE7B7]">
+                        {sec.number} • {sec.subtitle}
+                      </span>
+                      <h3 className="mt-0.5 text-base font-bold text-white sm:text-lg">
+                        {sec.title}
+                      </h3>
+                    </div>
                   </div>
-
-                  <div className="mt-6 pt-2">
-                    <Link
-                      href={sec.href}
-                      className="app-gradient-royal inline-flex w-full items-center justify-between rounded-2xl px-5 py-3.5 text-sm font-bold"
-                    >
-                      <span>{sec.cta}</span>
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                  </div>
-                </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[#6EE7B7] transition group-hover:bg-[#10B981] group-hover:text-white">
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
               );
             })}
           </div>

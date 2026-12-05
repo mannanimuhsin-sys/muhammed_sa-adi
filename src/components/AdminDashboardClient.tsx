@@ -63,7 +63,7 @@ export default function AdminDashboardClient() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0B1F3A]">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#C8A253]/25 bg-[#0B1F3A] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">

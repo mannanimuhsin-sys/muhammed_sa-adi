@@ -54,15 +54,15 @@ export default function VideoLibraryClient({
   return (
     <div>
       {videos.length > 0 && (
-        <div className="app-card mb-8 flex flex-col gap-4 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="ref-glass-card mb-8 flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0D6E6E]" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6EE7B7]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search videos by title or topic..."
-              className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-11 pr-4 text-sm text-[#0B1F3A] outline-none transition focus:border-[#0D6E6E] focus:bg-white focus:ring-2 focus:ring-[#0D6E6E]/15"
+              className="w-full rounded-xl border border-white/15 bg-white/10 py-3 pl-11 pr-4 text-sm text-white placeholder-slate-400 outline-none transition focus:border-[#6EE7B7] focus:bg-white/15"
             />
           </div>
 
@@ -72,10 +72,10 @@ export default function VideoLibraryClient({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`shrink-0 rounded-2xl px-4 py-2 text-xs font-bold transition active:scale-95 ${
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition active:scale-95 ${
                   selectedCategory === cat
-                    ? "app-gradient-royal shadow-md"
-                    : "border border-slate-200 bg-[#F8FAFC] text-[#0B1F3A] hover:border-[#C8A253]"
+                    ? "bg-[#10B981] text-white shadow-md"
+                    : "border border-white/15 bg-white/10 text-slate-200 hover:bg-white/15"
                 }`}
               >
                 {cat}
@@ -86,20 +86,20 @@ export default function VideoLibraryClient({
       )}
 
       {filtered.length === 0 ? (
-        <div className="app-card flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#153A6E] to-[#0D6E6E] text-[#E2C275] shadow-md">
+        <div className="ref-glass-card flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-md">
             <PlayCircle className="h-7 w-7" />
           </div>
-          <p className="mt-4 max-w-md text-sm font-medium text-slate-600">
+          <p className="mt-4 max-w-md text-sm font-medium text-slate-300">
             {emptyMessage}
           </p>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((video) => (
             <article
               key={video.id}
-              className="app-card group flex flex-col justify-between overflow-hidden rounded-3xl"
+              className="ref-glass-card group flex flex-col justify-between overflow-hidden rounded-3xl"
             >
               <div>
                 <button
@@ -108,7 +108,7 @@ export default function VideoLibraryClient({
                     setActiveVideo(video);
                     setShowEmbedHelp(false);
                   }}
-                  className="relative block aspect-video w-full overflow-hidden bg-[#071426] text-left"
+                  className="relative block aspect-video w-full overflow-hidden bg-[#061522] text-left"
                 >
                   <img
                     src={
@@ -119,24 +119,24 @@ export default function VideoLibraryClient({
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-[#071426]/70 via-[#071426]/20 to-transparent transition group-hover:from-[#071426]/50">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E2C275]/80 bg-gradient-to-br from-[#C8A253] to-[#E2C275] text-[#071426] shadow-xl transition group-hover:scale-110">
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/30 transition group-hover:bg-black/15">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EF231A] text-white shadow-xl transition group-hover:scale-110">
                       <Play className="ml-0.5 h-6 w-6 fill-current" />
                     </span>
                   </div>
                   {video.category && (
-                    <span className="absolute left-3 top-3 rounded-xl border border-white/15 bg-[#071426]/85 px-3 py-1 text-[11px] font-bold text-[#E2C275] backdrop-blur-md">
+                    <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-[#061522]/85 px-3 py-1 text-[11px] font-bold text-[#6EE7B7] backdrop-blur-md">
                       {video.category}
                     </span>
                   )}
                 </button>
 
                 <div className="p-5 pb-3">
-                  <h3 className="font-display line-clamp-2 text-lg font-bold text-[#0B1F3A]">
+                  <h3 className="line-clamp-2 text-lg font-bold text-white">
                     {video.title}
                   </h3>
                   {video.description && (
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-300">
                       {video.description}
                     </p>
                   )}
@@ -145,8 +145,8 @@ export default function VideoLibraryClient({
 
               <div className="px-5 pb-5 pt-2">
                 {video.video_date && (
-                  <p className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                    <Calendar className="h-3.5 w-3.5 text-[#0D6E6E]" />
+                  <p className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#6EE7B7]">
+                    <Calendar className="h-3.5 w-3.5" />
                     {video.video_date}
                   </p>
                 )}
@@ -156,9 +156,9 @@ export default function VideoLibraryClient({
                     setActiveVideo(video);
                     setShowEmbedHelp(false);
                   }}
-                  className="app-gradient-royal inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold"
+                  className="ref-btn-emerald inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-xs font-bold"
                 >
-                  <Play className="h-4 w-4 fill-current text-[#E2C275]" />
+                  <Play className="h-4 w-4 fill-current" />
                   <span>Watch Video Inside App</span>
                 </button>
               </div>
@@ -170,25 +170,25 @@ export default function VideoLibraryClient({
       {/* Embedded In-App Video Player Modal */}
       {activeVideo && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050F1E]/90 p-3 backdrop-blur-md sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-md sm:p-5"
           role="dialog"
           aria-modal="true"
           aria-label={activeVideo.title}
         >
-          <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-[#C8A253]/45 bg-[#071426] text-white shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-white/10 bg-gradient-to-r from-[#0B1F3A] to-[#0D5C63]/50 px-5 py-4">
+          <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-[#071D26] text-white shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 bg-[#0A2932] px-5 py-4">
               <div className="min-w-0">
-                <span className="inline-block rounded-full bg-[#C8A253]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#E2C275]">
+                <span className="inline-block rounded-full bg-[#10B981]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6EE7B7]">
                   {activeVideo.category}
                 </span>
-                <h3 className="font-display mt-1 text-base font-bold text-white sm:text-xl">
+                <h3 className="mt-1 text-base font-bold text-white sm:text-xl">
                   {activeVideo.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveVideo(null)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-slate-200 transition hover:bg-white/20 active:scale-95"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 transition hover:bg-white/20 active:scale-95"
                 aria-label="Close video player"
               >
                 <X className="h-5 w-5" />
@@ -206,7 +206,7 @@ export default function VideoLibraryClient({
               />
             </div>
 
-            <div className="space-y-3 bg-[#08172C] px-5 py-4">
+            <div className="space-y-3 bg-[#061822] px-5 py-4">
               {activeVideo.description && (
                 <p className="text-sm leading-relaxed text-slate-200">
                   {activeVideo.description}
@@ -217,7 +217,7 @@ export default function VideoLibraryClient({
                 <button
                   type="button"
                   onClick={() => setShowEmbedHelp((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#C8A253]/30 bg-[#C8A253]/10 px-3 py-1.5 font-semibold text-[#E2C275] transition hover:bg-[#C8A253]/20"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 font-semibold text-[#6EE7B7] transition hover:bg-white/15"
                 >
                   <AlertCircle className="h-3.5 w-3.5" />
                   Video not playing / Embedding restricted?

@@ -86,7 +86,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-white text-[#0B1F3A] selection:bg-[#C8A253]/25">
+      <body className="min-h-full flex flex-col bg-[#061522] text-white selection:bg-[#10B981]/30">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
