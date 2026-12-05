@@ -139,7 +139,7 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
               >
                 <img
                   src={photo.image_url}
-                  alt={photo.title}
+                  alt={photo.title || photo.category}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   loading="lazy"
                 />
@@ -155,9 +155,11 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
 
               <div className="flex flex-1 flex-col justify-between p-4">
                 <div>
-                  <h3 className="text-base font-bold text-white">
-                    {photo.title}
-                  </h3>
+                  {photo.title && (
+                    <h3 className="text-base font-bold text-white">
+                      {photo.title}
+                    </h3>
+                  )}
                   {photo.description && (
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300">
                       {photo.description}

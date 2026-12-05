@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Edit3, FolderPlus, Plus, Trash2 } from "lucide-react";
+import {
+  Camera,
+  Edit3,
+  FolderPlus,
+  Loader2,
+  Plus,
+  Trash2,
+  Upload,
+  UserCircle,
+} from "lucide-react";
 import { GALLERY_CATEGORIES } from "@/lib/constants";
-import { ImageUploadControl, type ToastMessage } from "./AdminShared";
+import { type ToastMessage } from "./AdminShared";
 
 interface Album {
   id: number;
@@ -24,11 +33,23 @@ interface Photo {
   is_published: number;
 }
 
+interface SiteProfile {
+  full_name_en: string;
+  full_name_ml: string;
+  designation_en: string;
+  designation_ml: string;
+  short_intro: string;
+  official_photo_url: string;
+}
+
 export default function GalleryManagerPanel({
   onToast,
 }: {
   onToast: (t: ToastMessage) => void;
 }) {
+  const [profile, setProfile] = useState<SiteProfile | null>(null);
+  const [updatingProfilePhoto, setUpdatingProfilePhoto] = useState(false);
+
   const [albums, setAlbums] = useState<Album[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +59,7 @@ export default function GalleryManagerPanel({
   const [albumCategory, setAlbumCategory] = useState<string>(GALLERY_CATEGORIES[0]);
   const [albumDesc, setAlbumDesc] = useState("");
 
-  // Photo form
+  // Photo form (title is optional; supports multi-photo upload)
   const [editingPhotoId, setEditingPhotoId] = useState<number | null>(null);
   const [photoTitle, setPhotoTitle] = useState("");
   const [photoDesc, setPhotoDesc] = useState("");
@@ -47,16 +68,20 @@ export default function GalleryManagerPanel({
   const [photoUrl, setPhotoUrl] = useState("");
   const [allowDownload, setAllowDownload] = useState(true);
   const [isPublished, setIsPublished] = useState(true);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
 
   async function loadAll() {
     setLoading(true);
     try {
-      const [albRes, phoRes] = await Promise.all([
+      const [profRes, albRes, phoRes] = await Promise.all([
+        fetch("/api/profile"),
         fetch("/api/gallery/albums"),
         fetch("/api/gallery/photos?all=1"),
       ]);
+      const profData = (await profRes.json()) as { profile?: SiteProfile };
       const albData = (await albRes.json()) as { albums?: Album[] };
       const phoData = (await phoRes.json()) as { photos?: Photo[] };
+      if (profData.profile) setProfile(profData.profile);
       setAlbums(albData.albums || []);
       setPhotos(phoData.photos || []);
     } catch {
@@ -70,6 +95,135 @@ export default function GalleryManagerPanel({
     loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* Part 1: Front Profile Photo Upload & Change */
+  async function handleProfilePhotoUpload(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    if (!file || !profile) return;
+    setUpdatingProfilePhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const upRes = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const upData = (await upRes.json()) as { url?: string; error?: string };
+      if (!upRes.ok || !upData.url) {
+        onToast({
+          type: "error",
+          text: upData.error || "Profile photo upload failed.",
+        });
+        return;
+      }
+
+      const saveRes = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...profile,
+          official_photo_url: upData.url,
+        }),
+      });
+      if (saveRes.ok) {
+        setProfile({ ...profile, official_photo_url: upData.url });
+        onToast({
+          type: "success",
+          text: "Front Profile Photo updated on the homepage!",
+        });
+      } else {
+        onToast({ type: "error", text: "Failed to update profile photo." });
+      }
+    } catch {
+      onToast({ type: "error", text: "Network error uploading profile photo." });
+    } finally {
+      setUpdatingProfilePhoto(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleRemoveProfilePhoto() {
+    if (!profile || !confirm("Remove current front profile photo?")) return;
+    const res = await fetch("/api/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...profile,
+        official_photo_url: "",
+      }),
+    });
+    if (res.ok) {
+      setProfile({ ...profile, official_photo_url: "" });
+      onToast({ type: "success", text: "Front profile photo removed." });
+    }
+  }
+
+  /* Part 2: Multi-Photo Gallery Upload (No title required!) */
+  async function handleGalleryFilesSelected(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setUploadingPhotos(true);
+    let successCount = 0;
+
+    try {
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const upRes = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const upData = (await upRes.json()) as { url?: string; error?: string };
+        if (!upRes.ok || !upData.url) continue;
+
+        // If user selected multiple files, auto-save immediately to gallery!
+        if (files.length > 1) {
+          const saveRes = await fetch("/api/gallery/photos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: photoTitle.trim(),
+              description: photoDesc.trim(),
+              category: photoCategory,
+              album_id: photoAlbumId ? Number(photoAlbumId) : null,
+              image_url: upData.url,
+              allow_download: allowDownload,
+              is_published: isPublished,
+            }),
+          });
+          if (saveRes.ok) successCount += 1;
+        } else {
+          setPhotoUrl(upData.url);
+          successCount += 1;
+        }
+      }
+
+      if (files.length > 1) {
+        onToast({
+          type: "success",
+          text: `${successCount} photographs uploaded and published to Gallery!`,
+        });
+        await loadAll();
+      } else if (successCount === 1) {
+        onToast({
+          type: "success",
+          text: "Photo uploaded! Click 'Save to Gallery' below (title is optional).",
+        });
+      } else {
+        onToast({ type: "error", text: "Upload failed." });
+      }
+    } catch {
+      onToast({ type: "error", text: "Error uploading photographs." });
+    } finally {
+      setUploadingPhotos(false);
+      e.target.value = "";
+    }
+  }
 
   async function handleCreateAlbum(e: React.FormEvent) {
     e.preventDefault();
@@ -128,7 +282,7 @@ export default function GalleryManagerPanel({
   async function handleSavePhoto(e: React.FormEvent) {
     e.preventDefault();
     if (!photoUrl) {
-      onToast({ type: "error", text: "Please upload a photograph first." });
+      onToast({ type: "error", text: "Please choose a photograph first." });
       return;
     }
 
@@ -138,8 +292,8 @@ export default function GalleryManagerPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         id: editingPhotoId ?? undefined,
-        title: photoTitle,
-        description: photoDesc,
+        title: photoTitle.trim(),
+        description: photoDesc.trim(),
         category: photoCategory,
         album_id: photoAlbumId ? Number(photoAlbumId) : null,
         image_url: photoUrl,
@@ -158,7 +312,7 @@ export default function GalleryManagerPanel({
       type: "success",
       text: editingPhotoId
         ? "Photograph updated."
-        : "Photograph uploaded and saved!",
+        : "Photograph saved to Gallery!",
     });
     resetPhotoForm();
     await loadAll();
@@ -174,16 +328,86 @@ export default function GalleryManagerPanel({
   }
 
   return (
-    <div className="space-y-8">
-      {/* Upload / Edit Photograph */}
+    <div className="space-y-6">
+      {/* SECTION 1: Front Official Profile Photo Changer */}
+      <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#0F9D68] bg-slate-100 shadow-sm">
+              {profile?.official_photo_url ? (
+                <img
+                  src={profile.official_photo_url}
+                  alt="Current Profile"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-slate-400">
+                  <UserCircle className="h-10 w-10" />
+                </div>
+              )}
+            </div>
+            <div className="min-w-0">
+              <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                1. Front Profile Photo
+              </span>
+              <h2 className="mt-1 text-lg font-bold text-[#0B1F3A]">
+                Change Homepage Profile Photo
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Change Usthad&apos;s circular profile photo shown at the top of the Home page anytime.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#0F9D68] px-4 py-2.5 text-xs font-bold text-white shadow transition hover:bg-[#0C8256] active:scale-95">
+              {updatingProfilePhoto ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Camera className="h-4 w-4" />
+              )}
+              <span>
+                {updatingProfilePhoto ? "Updating..." : "Change Profile Photo"}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleProfilePhotoUpload}
+                disabled={updatingProfilePhoto}
+                className="hidden"
+              />
+            </label>
+
+            {profile?.official_photo_url && (
+              <button
+                type="button"
+                onClick={handleRemoveProfilePhoto}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Remove</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* SECTION 2: Gallery Photos Upload (Title Optional & Multi-Photo Support) */}
       <form
         onSubmit={handleSavePhoto}
         className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
       >
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold text-[#0B1F3A]">
-            {editingPhotoId ? "Edit Photograph Details" : "Upload New Photograph"}
-          </h2>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div>
+            <span className="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-700">
+              2. Gallery Photos
+            </span>
+            <h2 className="mt-1 text-lg font-bold text-[#0B1F3A] sm:text-xl">
+              {editingPhotoId
+                ? "Edit Gallery Photograph"
+                : "Upload Photos to Gallery (No Title Required)"}
+            </h2>
+          </div>
           {editingPhotoId && (
             <button
               type="button"
@@ -197,33 +421,49 @@ export default function GalleryManagerPanel({
 
         <div className="grid gap-4 sm:grid-cols-2">
           {!editingPhotoId && (
-            <div className="sm:col-span-2">
-              <ImageUploadControl
-                label="Photograph File *"
-                currentUrl={photoUrl}
-                onUploaded={(url) => setPhotoUrl(url)}
-                onError={(msg) => onToast({ type: "error", text: msg })}
-              />
+            <div className="min-w-0 sm:col-span-2">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0B1F3A]">
+                Select One or Multiple Photos *
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#C8A253]/70 bg-[#FBF5E6] px-4 py-2.5 text-xs font-bold text-[#0B1F3A] shadow-sm transition hover:bg-[#F4E6C3] active:scale-95">
+                  {uploadingPhotos ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Upload className="h-4 w-4 text-[#B38B3A]" />
+                  )}
+                  <span>
+                    {uploadingPhotos
+                      ? "Uploading..."
+                      : "Choose Photo(s) from Device"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleGalleryFilesSelected}
+                    disabled={uploadingPhotos}
+                    className="hidden"
+                  />
+                </label>
+
+                {photoUrl && (
+                  <img
+                    src={photoUrl}
+                    alt="Uploaded preview"
+                    className="h-14 w-14 rounded-xl border border-slate-200 object-cover"
+                  />
+                )}
+              </div>
+              <p className="mt-1.5 text-[11px] text-slate-500">
+                Tip: Selecting multiple photos uploads and publishes all of them automatically!
+              </p>
             </div>
           )}
 
-          <div>
+          <div className="min-w-0">
             <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-              Photo Title *
-            </label>
-            <input
-              type="text"
-              required
-              value={photoTitle}
-              onChange={(e) => setPhotoTitle(e.target.value)}
-              placeholder="Enter photograph title"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-              Category *
+              Category
             </label>
             <select
               value={photoCategory}
@@ -238,7 +478,20 @@ export default function GalleryManagerPanel({
             </select>
           </div>
 
-          <div>
+          <div className="min-w-0">
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
+              Photo Title (Optional)
+            </label>
+            <input
+              type="text"
+              value={photoTitle}
+              onChange={(e) => setPhotoTitle(e.target.value)}
+              placeholder="Optional — leave blank if not needed"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
+            />
+          </div>
+
+          <div className="min-w-0">
             <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
               Album (Optional)
             </label>
@@ -256,7 +509,7 @@ export default function GalleryManagerPanel({
             </select>
           </div>
 
-          <div className="flex flex-col justify-center gap-2 pt-2">
+          <div className="flex flex-col justify-center gap-2 pt-1">
             <label className="flex items-center gap-2 text-xs font-semibold text-[#0B1F3A]">
               <input
                 type="checkbox"
@@ -277,15 +530,15 @@ export default function GalleryManagerPanel({
             </label>
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="min-w-0 sm:col-span-2">
             <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-              Description
+              Description (Optional)
             </label>
             <textarea
               rows={2}
               value={photoDesc}
               onChange={(e) => setPhotoDesc(e.target.value)}
-              placeholder="Optional caption or context"
+              placeholder="Optional caption"
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
             />
           </div>
@@ -293,19 +546,76 @@ export default function GalleryManagerPanel({
 
         <button
           type="submit"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] px-6 py-3 text-sm font-semibold text-[#D4B46A] shadow-sm hover:bg-[#102A43]"
+          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-6 py-3 text-sm font-bold text-[#E2C275] shadow transition hover:bg-[#102A43] sm:w-auto"
         >
           <Plus className="h-4 w-4" />
-          <span>{editingPhotoId ? "Update Photograph" : "Save Photograph"}</span>
+          <span>{editingPhotoId ? "Update Photograph" : "Save to Gallery"}</span>
         </button>
       </form>
+
+      {/* Uploaded Photos Grid with Prominent Delete Option */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <h3 className="mb-4 text-lg font-bold text-[#0B1F3A]">
+          Uploaded Gallery Photographs ({photos.length})
+        </h3>
+        {loading ? (
+          <p className="text-sm text-slate-500">Loading photographs...</p>
+        ) : photos.length === 0 ? (
+          <p className="text-sm text-slate-500">No photographs uploaded yet.</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {photos.map((p) => (
+              <div
+                key={p.id}
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/50"
+              >
+                <img
+                  src={p.image_url}
+                  alt={p.title || p.category}
+                  className="h-44 w-full bg-slate-100 object-cover"
+                />
+                <div className="p-3.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#B38B3A]">
+                    {p.category}
+                  </span>
+                  {p.title && (
+                    <h4 className="mt-0.5 text-sm font-bold text-[#0B1F3A]">
+                      {p.title}
+                    </h4>
+                  )}
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    {p.is_published === 1 ? "Published" : "Unpublished"} •{" "}
+                    {p.allow_download === 1 ? "Downloadable" : "Protected"}
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startEditPhoto(p)}
+                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0B1F3A] hover:bg-slate-100"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePhoto(p.id)}
+                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-red-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-red-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Create Album */}
       <form
         onSubmit={handleCreateAlbum}
         className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
       >
-        <h3 className="font-display mb-4 text-lg font-bold text-[#0B1F3A]">
+        <h3 className="mb-4 text-lg font-bold text-[#0B1F3A]">
           Albums ({albums.length})
         </h3>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -315,12 +625,12 @@ export default function GalleryManagerPanel({
             value={albumTitle}
             onChange={(e) => setAlbumTitle(e.target.value)}
             placeholder="New album title"
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-[#C8A253]"
+            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
           />
           <select
             value={albumCategory}
             onChange={(e) => setAlbumCategory(e.target.value)}
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-[#C8A253]"
+            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
           >
             {GALLERY_CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -330,7 +640,7 @@ export default function GalleryManagerPanel({
           </select>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#C8A253] bg-[#F7F0DF]/50 px-4 py-2 text-xs font-semibold text-[#0B1F3A] hover:bg-[#F7F0DF]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#C8A253] bg-[#FBF5E6] px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-[#F4E6C3]"
           >
             <FolderPlus className="h-4 w-4" />
             Create Album
@@ -359,59 +669,6 @@ export default function GalleryManagerPanel({
           </div>
         )}
       </form>
-
-      {/* Photos List */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h3 className="font-display mb-4 text-lg font-bold text-[#0B1F3A]">
-          Uploaded Photographs ({photos.length})
-        </h3>
-        {loading ? (
-          <p className="text-sm text-slate-500">Loading photographs...</p>
-        ) : photos.length === 0 ? (
-          <p className="text-sm text-slate-500">No photographs uploaded yet.</p>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {photos.map((p) => (
-              <div
-                key={p.id}
-                className="overflow-hidden rounded-xl border border-slate-200"
-              >
-                <img
-                  src={p.image_url}
-                  alt={p.title}
-                  className="h-40 w-full object-cover bg-slate-100"
-                />
-                <div className="p-3">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#B38B3A]">
-                    {p.category}
-                  </span>
-                  <h4 className="text-sm font-bold text-[#0B1F3A]">{p.title}</h4>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    {p.is_published === 1 ? "Published" : "Unpublished"} •{" "}
-                    {p.allow_download === 1 ? "Downloadable" : "Protected"}
-                  </p>
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => startEditPhoto(p)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-[#0B1F3A] hover:bg-slate-50"
-                    >
-                      <Edit3 className="h-3 w-3" /> Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePhoto(p.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-3 w-3" /> Delete
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }

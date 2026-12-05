@@ -40,12 +40,12 @@ export async function POST(request: Request) {
     };
 
     const title = (body.title ?? "").trim();
-    const category = (body.category ?? "").trim();
+    const category = (body.category ?? "Official Portraits").trim() || "Official Portraits";
     const imageUrl = (body.image_url ?? "").trim();
 
-    if (!title || !category || !imageUrl) {
+    if (!imageUrl) {
       return NextResponse.json(
-        { error: "Title, category, and image are required." },
+        { error: "Image is required." },
         { status: 400 }
       );
     }

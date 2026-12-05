@@ -186,7 +186,7 @@ export default function VideoManagerPanel({
       {/* Add / Edit Video Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 className="font-display text-xl font-bold text-[#0B1F3A]">
