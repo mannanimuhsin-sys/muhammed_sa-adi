@@ -84,6 +84,17 @@ export interface CollegeInfoRow {
   educational_activities: string;
   academic_programmes: string;
   contact_info: string;
+  contact_name: string;
+  contact_role: string;
+  contact_phone: string;
+}
+
+export interface DarsInfoRow {
+  id?: number;
+  logo_url: string;
+  contact_name: string;
+  contact_role: string;
+  contact_phone: string;
 }
 
 export interface CollegePhotoRow {
@@ -743,6 +754,9 @@ const DEFAULT_COLLEGE: CollegeInfoRow = {
   educational_activities: "",
   academic_programmes: "",
   contact_info: "",
+  contact_name: "",
+  contact_role: "",
+  contact_phone: "",
 };
 
 export async function getCollegeInfo(): Promise<CollegeInfoRow> {
@@ -753,12 +767,19 @@ export async function getCollegeInfo(): Promise<CollegeInfoRow> {
       .select("*")
       .eq("id", 1)
       .maybeSingle();
-    if (!error && data) return data as CollegeInfoRow;
+    if (!error && data) {
+      return {
+        ...DEFAULT_COLLEGE,
+        ...(data as Partial<CollegeInfoRow>),
+      };
+    }
     return DEFAULT_COLLEGE;
   }
   const db = getDb();
   const row = db.prepare("SELECT * FROM college_info WHERE id = 1").get();
-  return row ? ({ ...row } as unknown as CollegeInfoRow) : DEFAULT_COLLEGE;
+  return row
+    ? { ...DEFAULT_COLLEGE, ...(row as unknown as Partial<CollegeInfoRow>) }
+    : DEFAULT_COLLEGE;
 }
 
 export async function saveCollegeInfo(
@@ -773,6 +794,9 @@ export async function saveCollegeInfo(
     educational_activities: (input.educational_activities ?? "").trim(),
     academic_programmes: (input.academic_programmes ?? "").trim(),
     contact_info: (input.contact_info ?? "").trim(),
+    contact_name: (input.contact_name ?? "").trim(),
+    contact_role: (input.contact_role ?? "").trim(),
+    contact_phone: (input.contact_phone ?? "").trim(),
   };
 
   if (hasSupabase()) {
@@ -783,7 +807,7 @@ export async function saveCollegeInfo(
       .select("*")
       .single();
     if (error) throw new Error(error.message);
-    return data as CollegeInfoRow;
+    return { ...DEFAULT_COLLEGE, ...(data as Partial<CollegeInfoRow>) };
   }
 
   const db = getDb();
@@ -791,7 +815,8 @@ export async function saveCollegeInfo(
     `UPDATE college_info SET
       college_name = ?, location = ?, introduction = ?, history = ?,
       objectives = ?, educational_activities = ?, academic_programmes = ?,
-      contact_info = ?, updated_at = datetime('now')
+      contact_info = ?, contact_name = ?, contact_role = ?, contact_phone = ?,
+      updated_at = datetime('now')
     WHERE id = 1`
   ).run(
     payload.college_name,
@@ -801,9 +826,78 @@ export async function saveCollegeInfo(
     payload.objectives,
     payload.educational_activities,
     payload.academic_programmes,
-    payload.contact_info
+    payload.contact_info,
+    payload.contact_name,
+    payload.contact_role,
+    payload.contact_phone
   );
   return getCollegeInfo();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dars Logo & Contact Info                                                   */
+/* -------------------------------------------------------------------------- */
+const DEFAULT_DARS: DarsInfoRow = {
+  logo_url: "",
+  contact_name: "",
+  contact_role: "",
+  contact_phone: "",
+};
+
+export async function getDarsInfo(): Promise<DarsInfoRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("dars_info")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+    if (!error && data) {
+      return { ...DEFAULT_DARS, ...(data as Partial<DarsInfoRow>) };
+    }
+    return DEFAULT_DARS;
+  }
+  const db = getDb();
+  const row = db.prepare("SELECT * FROM dars_info WHERE id = 1").get();
+  return row
+    ? { ...DEFAULT_DARS, ...(row as unknown as Partial<DarsInfoRow>) }
+    : DEFAULT_DARS;
+}
+
+export async function saveDarsInfo(
+  input: Record<string, string>
+): Promise<DarsInfoRow> {
+  const payload = {
+    logo_url: (input.logo_url ?? "").trim(),
+    contact_name: (input.contact_name ?? "").trim(),
+    contact_role: (input.contact_role ?? "").trim(),
+    contact_phone: (input.contact_phone ?? "").trim(),
+  };
+
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("dars_info")
+      .upsert({ id: 1, ...payload, updated_at: new Date().toISOString() })
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return { ...DEFAULT_DARS, ...(data as Partial<DarsInfoRow>) };
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE dars_info SET
+      logo_url = ?, contact_name = ?, contact_role = ?, contact_phone = ?,
+      updated_at = datetime('now')
+    WHERE id = 1`
+  ).run(
+    payload.logo_url,
+    payload.contact_name,
+    payload.contact_role,
+    payload.contact_phone
+  );
+  return getDarsInfo();
 }
 
 export async function listCollegePhotos(

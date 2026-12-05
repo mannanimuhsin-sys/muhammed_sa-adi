@@ -105,6 +105,18 @@ function initSchema(db: DatabaseSyncType) {
       educational_activities TEXT NOT NULL DEFAULT '',
       academic_programmes TEXT NOT NULL DEFAULT '',
       contact_info TEXT NOT NULL DEFAULT '',
+      contact_name TEXT NOT NULL DEFAULT '',
+      contact_role TEXT NOT NULL DEFAULT '',
+      contact_phone TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS dars_info (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      logo_url TEXT NOT NULL DEFAULT '',
+      contact_name TEXT NOT NULL DEFAULT '',
+      contact_role TEXT NOT NULL DEFAULT '',
+      contact_phone TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -190,6 +202,21 @@ function initSchema(db: DatabaseSyncType) {
     db.prepare("INSERT INTO college_info (id, college_name) VALUES (1, ?)").run(
       "Hifzul Quran College (ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്)"
     );
+  }
+
+  // Safely migrate existing SQLite college_info if created earlier
+  for (const col of ["contact_name", "contact_role", "contact_phone"]) {
+    try {
+      db.exec(`ALTER TABLE college_info ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
+    } catch {
+      // Column already exists
+    }
+  }
+
+  // Seed empty dars_info row
+  const existingDars = db.prepare("SELECT id FROM dars_info WHERE id = 1").get();
+  if (!existingDars) {
+    db.prepare("INSERT INTO dars_info (id) VALUES (1)").run();
   }
 }
 

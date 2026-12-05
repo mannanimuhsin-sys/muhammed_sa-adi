@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { ToastBanner, type ToastMessage } from "./admin/AdminShared";
 import CollegeManagerPanel from "./admin/CollegeManagerPanel";
+import DarsManagerPanel from "./admin/DarsManagerPanel";
 import {
   ArticlesManagerPanel,
   BiographyManagerPanel,
@@ -158,13 +159,7 @@ export default function AdminDashboardClient() {
               onToast={setToast}
             />
           )}
-          {activeTab === "dars" && (
-            <VideoManagerPanel
-              section="dars"
-              heading="Dars"
-              onToast={setToast}
-            />
-          )}
+          {activeTab === "dars" && <DarsManagerPanel onToast={setToast} />}
           {activeTab === "college" && (
             <CollegeManagerPanel onToast={setToast} />
           )}

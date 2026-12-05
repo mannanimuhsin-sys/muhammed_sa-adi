@@ -11,6 +11,7 @@ import {
   MapPin,
   Phone,
 } from "lucide-react";
+import ContactPersonCard from "@/components/ContactPersonCard";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import VideoLibraryClient from "@/components/VideoLibraryClient";
@@ -112,6 +113,14 @@ export default async function HifzulQuranCollegePage() {
         </section>
 
         <section className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6">
+          {/* Contact Person Card (WhatsApp & Call buttons appear automatically) */}
+          <ContactPersonCard
+            heading="College Contact Person"
+            name={info?.contact_name}
+            role={info?.contact_role}
+            phone={info?.contact_phone}
+          />
+
           {/* Institutional Details */}
           {textSections.length === 0 ? (
             <div className="ref-glass-card flex flex-col items-center justify-center rounded-3xl px-6 py-12 text-center">

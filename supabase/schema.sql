@@ -82,8 +82,24 @@ CREATE TABLE IF NOT EXISTS college_info (
   educational_activities TEXT NOT NULL DEFAULT '',
   academic_programmes TEXT NOT NULL DEFAULT '',
   contact_info TEXT NOT NULL DEFAULT '',
+  contact_name TEXT NOT NULL DEFAULT '',
+  contact_role TEXT NOT NULL DEFAULT '',
+  contact_phone TEXT NOT NULL DEFAULT '',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS dars_info (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  logo_url TEXT NOT NULL DEFAULT '',
+  contact_name TEXT NOT NULL DEFAULT '',
+  contact_role TEXT NOT NULL DEFAULT '',
+  contact_phone TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE college_info ADD COLUMN IF NOT EXISTS contact_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE college_info ADD COLUMN IF NOT EXISTS contact_role TEXT NOT NULL DEFAULT '';
+ALTER TABLE college_info ADD COLUMN IF NOT EXISTS contact_phone TEXT NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS college_photos (
   id BIGSERIAL PRIMARY KEY,
@@ -141,6 +157,9 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO college_info (id, college_name)
 VALUES (1, 'Hifzul Quran College (ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്)')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO dars_info (id) VALUES (1)
 ON CONFLICT (id) DO NOTHING;
 
 -- Create public Storage bucket for photographs

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, BookOpen } from "lucide-react";
+import ContactPersonCard from "@/components/ContactPersonCard";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import VideoLibraryClient from "@/components/VideoLibraryClient";
-import { listVideos } from "@/lib/store";
+import { getDarsInfo, listVideos } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default async function DarsPage() {
-  const videos = await listVideos("dars", false);
+  const [videos, darsInfo] = await Promise.all([
+    listVideos("dars", false),
+    getDarsInfo(),
+  ]);
 
   return (
     <div className="ref-bg-gradient flex min-h-screen flex-col text-white">
@@ -27,9 +31,19 @@ export default async function DarsPage() {
           <div className="ref-glass-card rounded-3xl p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-4">
-                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-lg">
-                  <BookOpen className="h-6 w-6" />
-                </div>
+                {darsInfo.logo_url ? (
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-white shadow-lg">
+                    <img
+                      src={darsInfo.logo_url}
+                      alt="Dars Logo"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#0F9D68] text-white shadow-lg">
+                    <BookOpen className="h-6 w-6" />
+                  </div>
+                )}
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6EE7B7]">
                     Educational Dars Library
@@ -53,7 +67,14 @@ export default async function DarsPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <section className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+          <ContactPersonCard
+            heading="Dars Contact Person"
+            name={darsInfo.contact_name}
+            role={darsInfo.contact_role}
+            phone={darsInfo.contact_phone}
+          />
+
           <VideoLibraryClient
             videos={videos}
             emptyMessage="No Dars videos published yet. Dars lessons added through the Admin Panel will appear here."

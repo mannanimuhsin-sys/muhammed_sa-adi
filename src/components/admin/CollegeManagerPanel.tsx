@@ -25,6 +25,9 @@ export default function CollegeManagerPanel({
   const [educationalActivities, setEducationalActivities] = useState("");
   const [academicProgrammes, setAcademicProgrammes] = useState("");
   const [contactInfo, setContactInfo] = useState("");
+  const [contactName, setContactName] = useState("");
+  const [contactRole, setContactRole] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [photos, setPhotos] = useState<CollegePhoto[]>([]);
 
   const [photoTitle, setPhotoTitle] = useState("");
@@ -46,6 +49,9 @@ export default function CollegeManagerPanel({
       setEducationalActivities(data.info.educational_activities || "");
       setAcademicProgrammes(data.info.academic_programmes || "");
       setContactInfo(data.info.contact_info || "");
+      setContactName(data.info.contact_name || "");
+      setContactRole(data.info.contact_role || "");
+      setContactPhone(data.info.contact_phone || "");
     }
     setPhotos(data.photos || []);
   }
@@ -68,6 +74,9 @@ export default function CollegeManagerPanel({
         educational_activities: educationalActivities,
         academic_programmes: academicProgrammes,
         contact_info: contactInfo,
+        contact_name: contactName,
+        contact_role: contactRole,
+        contact_phone: contactPhone,
       }),
     });
     if (res.ok) {
@@ -178,6 +187,43 @@ export default function CollegeManagerPanel({
               />
             </div>
           ))}
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
+              Contact Person Name (പേര്)
+            </label>
+            <input
+              type="text"
+              value={contactName}
+              onChange={(e) => setContactName(e.target.value)}
+              placeholder="Enter person name"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
+              Position / Role (സ്ഥാനം / പദവി)
+            </label>
+            <input
+              type="text"
+              value={contactRole}
+              onChange={(e) => setContactRole(e.target.value)}
+              placeholder="e.g., Principal / Coordinator"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
+              Mobile Number (WhatsApp &amp; Call buttons appear automatically)
+            </label>
+            <input
+              type="tel"
+              value={contactPhone}
+              onChange={(e) => setContactPhone(e.target.value)}
+              placeholder="e.g., +91 9876543210"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
+            />
+          </div>
         </div>
 
         <button
