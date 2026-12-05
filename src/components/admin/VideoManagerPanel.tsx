@@ -297,6 +297,7 @@ export default function VideoManagerPanel({
             <ImageUploadControl
               label="6. Custom Thumbnail Image (Optional — auto-retrieved from YouTube if left blank)"
               currentUrl={thumbnailUrl}
+              defaultPreset="16:9"
               onUploaded={(url) => setThumbnailUrl(url)}
               onError={(msg) => onToast({ type: "error", text: msg })}
             />

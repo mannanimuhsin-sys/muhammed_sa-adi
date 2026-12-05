@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, AlertTriangle, Upload, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Crop, Loader2, Upload } from "lucide-react";
+import ImageCropModal, { type CropPreset } from "./ImageCropModal";
 
 export interface ToastMessage {
   type: "success" | "error";
@@ -46,19 +47,30 @@ export function ToastBanner({
 export function ImageUploadControl({
   label,
   currentUrl,
+  defaultPreset = "4:3",
+  circleGuide = false,
   onUploaded,
   onError,
 }: {
   label: string;
   currentUrl?: string;
+  defaultPreset?: CropPreset;
+  circleGuide?: boolean;
   onUploaded: (url: string) => void;
   onError: (msg: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [cropFile, setCropFile] = useState<File | null>(null);
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setCropFile(file);
+    e.target.value = "";
+  }
+
+  async function uploadFile(file: File) {
+    setCropFile(null);
     setUploading(true);
     try {
       const formData = new FormData();
@@ -77,7 +89,6 @@ export function ImageUploadControl({
       onError("Network error while uploading image.");
     } finally {
       setUploading(false);
-      e.target.value = "";
     }
   }
 
@@ -93,7 +104,7 @@ export function ImageUploadControl({
           ) : (
             <Upload className="h-4 w-4 text-[#B38B3A]" />
           )}
-          <span>{uploading ? "Uploading..." : "Choose Image File"}</span>
+          <span>{uploading ? "Uploading..." : "Choose & Crop Image"}</span>
           <input
             type="file"
             accept="image/*"
@@ -104,13 +115,29 @@ export function ImageUploadControl({
         </label>
 
         {currentUrl && (
-          <img
-            src={currentUrl}
-            alt="Preview"
-            className="h-12 w-12 rounded-lg border border-slate-200 object-cover"
-          />
+          <div className="flex items-center gap-2">
+            <img
+              src={currentUrl}
+              alt="Preview"
+              className="h-12 w-12 rounded-lg border border-slate-200 object-cover"
+            />
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+              <Crop className="h-3 w-3" /> Ready
+            </span>
+          </div>
         )}
       </div>
+
+      {cropFile && (
+        <ImageCropModal
+          file={cropFile}
+          defaultPreset={defaultPreset}
+          circleGuide={circleGuide}
+          label={label}
+          onCancel={() => setCropFile(null)}
+          onConfirm={uploadFile}
+        />
+      )}
     </div>
   );
 }

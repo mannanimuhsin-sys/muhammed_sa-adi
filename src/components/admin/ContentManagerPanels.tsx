@@ -113,6 +113,8 @@ export function BiographyManagerPanel({
             <ImageUploadControl
               label="Usthad's Official Photograph"
               currentUrl={profile.official_photo_url}
+              defaultPreset="1:1"
+              circleGuide={true}
               onUploaded={(url) =>
                 setProfile((p) => ({ ...p, official_photo_url: url }))
               }

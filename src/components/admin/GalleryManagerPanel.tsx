@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Camera,
+  Crop,
   Edit3,
   FolderPlus,
   Loader2,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { GALLERY_CATEGORIES } from "@/lib/constants";
 import { type ToastMessage } from "./AdminShared";
+import ImageCropModal from "./ImageCropModal";
 
 interface Album {
   id: number;
@@ -49,6 +51,7 @@ export default function GalleryManagerPanel({
 }) {
   const [profile, setProfile] = useState<SiteProfile | null>(null);
   const [updatingProfilePhoto, setUpdatingProfilePhoto] = useState(false);
+  const [profileCropFile, setProfileCropFile] = useState<File | null>(null);
 
   const [albums, setAlbums] = useState<Album[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -59,7 +62,7 @@ export default function GalleryManagerPanel({
   const [albumCategory, setAlbumCategory] = useState<string>(GALLERY_CATEGORIES[0]);
   const [albumDesc, setAlbumDesc] = useState("");
 
-  // Photo form (title is optional; supports multi-photo upload)
+  // Photo form (title is optional; supports multi-photo crop queue)
   const [editingPhotoId, setEditingPhotoId] = useState<number | null>(null);
   const [photoTitle, setPhotoTitle] = useState("");
   const [photoDesc, setPhotoDesc] = useState("");
@@ -69,6 +72,11 @@ export default function GalleryManagerPanel({
   const [allowDownload, setAllowDownload] = useState(true);
   const [isPublished, setIsPublished] = useState(true);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
+
+  // Crop queue for gallery uploads (1 or multiple photos)
+  const [cropQueue, setCropQueue] = useState<File[]>([]);
+  const [cropQueueTotal, setCropQueueTotal] = useState(0);
+  const [cropQueueDone, setCropQueueDone] = useState(0);
 
   async function loadAll() {
     setLoading(true);
@@ -96,16 +104,21 @@ export default function GalleryManagerPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* Part 1: Front Profile Photo Upload & Change */
-  async function handleProfilePhotoUpload(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
+  /* Part 1: Front Profile Photo Upload & Crop */
+  function handleProfileFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file || !profile) return;
+    if (!file) return;
+    setProfileCropFile(file);
+    e.target.value = "";
+  }
+
+  async function handleProfileCroppedConfirm(croppedFile: File) {
+    setProfileCropFile(null);
+    if (!profile) return;
     setUpdatingProfilePhoto(true);
     try {
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", croppedFile);
       const upRes = await fetch("/api/upload", {
         method: "POST",
         body: formData,
@@ -131,7 +144,7 @@ export default function GalleryManagerPanel({
         setProfile({ ...profile, official_photo_url: upData.url });
         onToast({
           type: "success",
-          text: "Front Profile Photo updated on the homepage!",
+          text: "Front Profile Photo cropped and updated on the homepage!",
         });
       } else {
         onToast({ type: "error", text: "Failed to update profile photo." });
@@ -140,7 +153,6 @@ export default function GalleryManagerPanel({
       onToast({ type: "error", text: "Network error uploading profile photo." });
     } finally {
       setUpdatingProfilePhoto(false);
-      e.target.value = "";
     }
   }
 
@@ -160,68 +172,75 @@ export default function GalleryManagerPanel({
     }
   }
 
-  /* Part 2: Multi-Photo Gallery Upload (No title required!) */
-  async function handleGalleryFilesSelected(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
+  /* Part 2: Gallery Photo(s) Selection -> Crop Modal Queue */
+  function handleGalleryFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
+    setCropQueue(files);
+    setCropQueueTotal(files.length);
+    setCropQueueDone(0);
+    e.target.value = "";
+  }
 
+  async function handleGalleryCropConfirm(croppedFile: File) {
+    const remaining = cropQueue.slice(1);
+    const isMulti = cropQueueTotal > 1;
+    setCropQueue(remaining);
     setUploadingPhotos(true);
-    let successCount = 0;
 
     try {
-      for (const file of files) {
-        const formData = new FormData();
-        formData.append("file", file);
-        const upRes = await fetch("/api/upload", {
-          method: "POST",
-          body: formData,
-        });
-        const upData = (await upRes.json()) as { url?: string; error?: string };
-        if (!upRes.ok || !upData.url) continue;
+      const formData = new FormData();
+      formData.append("file", croppedFile);
+      const upRes = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const upData = (await upRes.json()) as { url?: string; error?: string };
 
-        // If user selected multiple files, auto-save immediately to gallery!
-        if (files.length > 1) {
-          const saveRes = await fetch("/api/gallery/photos", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              title: photoTitle.trim(),
-              description: photoDesc.trim(),
-              category: photoCategory,
-              album_id: photoAlbumId ? Number(photoAlbumId) : null,
-              image_url: upData.url,
-              allow_download: allowDownload,
-              is_published: isPublished,
-            }),
-          });
-          if (saveRes.ok) successCount += 1;
-        } else {
-          setPhotoUrl(upData.url);
-          successCount += 1;
-        }
+      if (!upRes.ok || !upData.url) {
+        onToast({
+          type: "error",
+          text: upData.error || "Photograph upload failed.",
+        });
+        return;
       }
 
-      if (files.length > 1) {
-        onToast({
-          type: "success",
-          text: `${successCount} photographs uploaded and published to Gallery!`,
+      if (isMulti) {
+        const saveRes = await fetch("/api/gallery/photos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: photoTitle.trim(),
+            description: photoDesc.trim(),
+            category: photoCategory,
+            album_id: photoAlbumId ? Number(photoAlbumId) : null,
+            image_url: upData.url,
+            allow_download: allowDownload,
+            is_published: isPublished,
+          }),
         });
-        await loadAll();
-      } else if (successCount === 1) {
-        onToast({
-          type: "success",
-          text: "Photo uploaded! Click 'Save to Gallery' below (title is optional).",
-        });
+        const nextDone = cropQueueDone + (saveRes.ok ? 1 : 0);
+        setCropQueueDone(nextDone);
+        if (remaining.length === 0) {
+          onToast({
+            type: "success",
+            text: `${nextDone} photographs cropped and published to Gallery!`,
+          });
+          setCropQueueTotal(0);
+          await loadAll();
+        }
       } else {
-        onToast({ type: "error", text: "Upload failed." });
+        setPhotoUrl(upData.url);
+        setCropQueueTotal(0);
+        onToast({
+          type: "success",
+          text: "Photo cropped & uploaded! Click 'Save to Gallery' below (title is optional).",
+        });
       }
     } catch {
-      onToast({ type: "error", text: "Error uploading photographs." });
+      onToast({ type: "error", text: "Error uploading photograph." });
     } finally {
       setUploadingPhotos(false);
-      e.target.value = "";
     }
   }
 
@@ -327,9 +346,11 @@ export default function GalleryManagerPanel({
     }
   }
 
+  const activeGalleryCropFile = cropQueue[0] ?? null;
+
   return (
     <div className="space-y-6">
-      {/* SECTION 1: Front Official Profile Photo Changer */}
+      {/* SECTION 1: Front Official Profile Photo Changer with Crop */}
       <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
@@ -354,7 +375,7 @@ export default function GalleryManagerPanel({
                 Change Homepage Profile Photo
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Change Usthad&apos;s circular profile photo shown at the top of the Home page anytime.
+                Choose a photo and crop it cleanly for the circular homepage frame.
               </p>
             </div>
           </div>
@@ -367,12 +388,12 @@ export default function GalleryManagerPanel({
                 <Camera className="h-4 w-4" />
               )}
               <span>
-                {updatingProfilePhoto ? "Updating..." : "Change Profile Photo"}
+                {updatingProfilePhoto ? "Updating..." : "Choose & Crop Profile Photo"}
               </span>
               <input
                 type="file"
                 accept="image/*"
-                onChange={handleProfilePhotoUpload}
+                onChange={handleProfileFilePicked}
                 disabled={updatingProfilePhoto}
                 className="hidden"
               />
@@ -392,7 +413,7 @@ export default function GalleryManagerPanel({
         </div>
       </div>
 
-      {/* SECTION 2: Gallery Photos Upload (Title Optional & Multi-Photo Support) */}
+      {/* SECTION 2: Gallery Photos Upload (With Crop & Title Optional) */}
       <form
         onSubmit={handleSavePhoto}
         className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
@@ -405,7 +426,7 @@ export default function GalleryManagerPanel({
             <h2 className="mt-1 text-lg font-bold text-[#0B1F3A] sm:text-xl">
               {editingPhotoId
                 ? "Edit Gallery Photograph"
-                : "Upload Photos to Gallery (No Title Required)"}
+                : "Upload & Crop Photos to Gallery (No Title Required)"}
             </h2>
           </div>
           {editingPhotoId && (
@@ -423,7 +444,7 @@ export default function GalleryManagerPanel({
           {!editingPhotoId && (
             <div className="min-w-0 sm:col-span-2">
               <label className="mb-1.5 block text-xs font-semibold text-[#0B1F3A]">
-                Select One or Multiple Photos *
+                Select Photo(s) to Crop &amp; Upload *
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#C8A253]/70 bg-[#FBF5E6] px-4 py-2.5 text-xs font-bold text-[#0B1F3A] shadow-sm transition hover:bg-[#F4E6C3] active:scale-95">
@@ -435,7 +456,7 @@ export default function GalleryManagerPanel({
                   <span>
                     {uploadingPhotos
                       ? "Uploading..."
-                      : "Choose Photo(s) from Device"}
+                      : "Choose & Crop Photo(s)"}
                   </span>
                   <input
                     type="file"
@@ -448,15 +469,20 @@ export default function GalleryManagerPanel({
                 </label>
 
                 {photoUrl && (
-                  <img
-                    src={photoUrl}
-                    alt="Uploaded preview"
-                    className="h-14 w-14 rounded-xl border border-slate-200 object-cover"
-                  />
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={photoUrl}
+                      alt="Uploaded preview"
+                      className="h-14 w-14 rounded-xl border border-slate-200 object-cover"
+                    />
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                      <Crop className="h-3.5 w-3.5" /> Ready to Save
+                    </span>
+                  </div>
                 )}
               </div>
               <p className="mt-1.5 text-[11px] text-slate-500">
-                Tip: Selecting multiple photos uploads and publishes all of them automatically!
+                Each selected photo opens in the Crop editor (1:1, 4:3, 16:9, or Original).
               </p>
             </div>
           )}
@@ -669,6 +695,40 @@ export default function GalleryManagerPanel({
           </div>
         )}
       </form>
+
+      {/* Crop Modal for Front Profile Photo */}
+      {profileCropFile && (
+        <ImageCropModal
+          file={profileCropFile}
+          defaultPreset="1:1"
+          circleGuide={true}
+          label="Crop Front Profile Photo"
+          onCancel={() => setProfileCropFile(null)}
+          onConfirm={handleProfileCroppedConfirm}
+        />
+      )}
+
+      {/* Crop Modal Queue for Gallery Photos */}
+      {activeGalleryCropFile && (
+        <ImageCropModal
+          file={activeGalleryCropFile}
+          defaultPreset="4:3"
+          label={
+            cropQueueTotal > 1
+              ? `Crop Gallery Photo (${cropQueueTotal - cropQueue.length + 1} of ${cropQueueTotal})`
+              : "Crop Gallery Photograph"
+          }
+          onCancel={() => {
+            const remaining = cropQueue.slice(1);
+            setCropQueue(remaining);
+            if (remaining.length === 0) {
+              setCropQueueTotal(0);
+              if (cropQueueDone > 0) loadAll();
+            }
+          }}
+          onConfirm={handleGalleryCropConfirm}
+        />
+      )}
     </div>
   );
 }
