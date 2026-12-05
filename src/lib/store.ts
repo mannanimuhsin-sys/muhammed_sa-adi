@@ -94,6 +94,12 @@ export interface CollegeInfoRow {
 export interface DarsInfoRow {
   id?: number;
   logo_url: string;
+  banner_url: string;
+  dars_name: string;
+  location: string;
+  admission_status: string;
+  features_text: string;
+  organization_name: string;
   contact_name: string;
   contact_role: string;
   contact_phone: string;
@@ -849,12 +855,52 @@ export async function saveCollegeInfo(
 /* -------------------------------------------------------------------------- */
 /* Dars Logo & Contact Info                                                   */
 /* -------------------------------------------------------------------------- */
+const DEFAULT_DARS_FEATURES = [
+  "നഹ്വ്, സ്വർഫ്, ഹദീസ്, തഫ്സീർ, തർകീബ് സെമിനാർ, ഉസൂലുൽ ഫിഖ്ഹ്, വിഷയങ്ങളിൽ ആഴത്തിലുള്ള പഠനം.",
+  "ആദർശ ക്ലാസുകളും ചരിത്ര പഠനങ്ങളും.",
+  "കർമ്മശാസ്ത്ര പഠനങ്ങളിൽ പ്രത്യേകമായ ഊന്നൽ നൽകുന്നു.",
+  "പരമ്പരാഗത രീതിയിൽ ഇബാറത്ത് ഹൽ ചെയ്ത് കൊണ്ടുള്ള അറബിക് ഭാഷാ പഠനം.",
+  "എല്ലാ വിദ്യാർത്ഥികൾക്കും പ്രത്യേക സിലബസ് പ്രകാരം ഇംഗ്ലീഷ് കോഴ്സ്.",
+  "പാരമ്പര്യ ദർസ് രീതിയിലൂടെ മുതവ്വൽ ബിരുദ കോഴ്സിന് പ്രാപ്തമാക്കുന്നു.",
+  "ഹാഫിളുകൾക്ക് ദർസ് പഠനത്തോടൊപ്പം ദൗറക്ക് സൗകര്യം.",
+  "അറബിക് ട്രാൻസിലേഷൻ കോച്ചിംഗ് & എഴുത്ത്, പ്രസംഗ മേഖലയിൽ പ്രത്യേക പരിശീലനം.",
+  "വിശാലമായ ലൈബ്രറി സൗകര്യം & കമ്പ്യൂട്ടർ പരിശീലനം.",
+  "SSLC, +2, Degree, ഇംഗ്ലീഷ് ഭാഷാ പരിശീലനം നൽകുന്നു.",
+  "UGC അംഗീകാരമുള്ള യൂണിവേഴ്സിറ്റികളിൽ BA ARABIC, BA ENGLISH.",
+].join("\n");
+
 const DEFAULT_DARS: DarsInfoRow = {
   logo_url: "",
+  banner_url: "",
+  dars_name: "ഇർഷാദ് ത്വലബ ദർസ്",
+  location: "നെല്ലിക്കുന്ന്, കാസർഗോഡ്",
+  admission_status: "അഡ്മിഷൻ ആരംഭിച്ചു",
+  features_text: DEFAULT_DARS_FEATURES,
+  organization_name: "IRSHADU TWALABA SAHITYA SAMAJAM",
   contact_name: "",
   contact_role: "",
   contact_phone: "",
 };
+
+function mergeDarsDefaults(row?: Partial<DarsInfoRow> | null): DarsInfoRow {
+  if (!row) return DEFAULT_DARS;
+  return {
+    logo_url: row.logo_url || "",
+    banner_url: row.banner_url || "",
+    dars_name: row.dars_name?.trim() ? row.dars_name : DEFAULT_DARS.dars_name,
+    location: row.location?.trim() ? row.location : DEFAULT_DARS.location,
+    admission_status: row.admission_status ?? DEFAULT_DARS.admission_status,
+    features_text: row.features_text?.trim()
+      ? row.features_text
+      : DEFAULT_DARS.features_text,
+    organization_name: row.organization_name?.trim()
+      ? row.organization_name
+      : DEFAULT_DARS.organization_name,
+    contact_name: row.contact_name || "",
+    contact_role: row.contact_role || "",
+    contact_phone: row.contact_phone || "",
+  };
+}
 
 export async function getDarsInfo(): Promise<DarsInfoRow> {
   if (hasSupabase()) {
@@ -865,15 +911,13 @@ export async function getDarsInfo(): Promise<DarsInfoRow> {
       .eq("id", 1)
       .maybeSingle();
     if (!error && data) {
-      return { ...DEFAULT_DARS, ...(data as Partial<DarsInfoRow>) };
+      return mergeDarsDefaults(data as Partial<DarsInfoRow>);
     }
     return DEFAULT_DARS;
   }
   const db = getDb();
   const row = db.prepare("SELECT * FROM dars_info WHERE id = 1").get();
-  return row
-    ? { ...DEFAULT_DARS, ...(row as unknown as Partial<DarsInfoRow>) }
-    : DEFAULT_DARS;
+  return mergeDarsDefaults(row as unknown as Partial<DarsInfoRow> | undefined);
 }
 
 export async function saveDarsInfo(
@@ -881,6 +925,12 @@ export async function saveDarsInfo(
 ): Promise<DarsInfoRow> {
   const payload = {
     logo_url: (input.logo_url ?? "").trim(),
+    banner_url: (input.banner_url ?? "").trim(),
+    dars_name: (input.dars_name ?? "").trim(),
+    location: (input.location ?? "").trim(),
+    admission_status: (input.admission_status ?? "").trim(),
+    features_text: (input.features_text ?? "").trim(),
+    organization_name: (input.organization_name ?? "").trim(),
     contact_name: (input.contact_name ?? "").trim(),
     contact_role: (input.contact_role ?? "").trim(),
     contact_phone: (input.contact_phone ?? "").trim(),
@@ -894,17 +944,25 @@ export async function saveDarsInfo(
       .select("*")
       .single();
     if (error) throw new Error(error.message);
-    return { ...DEFAULT_DARS, ...(data as Partial<DarsInfoRow>) };
+    return mergeDarsDefaults(data as Partial<DarsInfoRow>);
   }
 
   const db = getDb();
   db.prepare(
     `UPDATE dars_info SET
-      logo_url = ?, contact_name = ?, contact_role = ?, contact_phone = ?,
+      logo_url = ?, banner_url = ?, dars_name = ?, location = ?,
+      admission_status = ?, features_text = ?, organization_name = ?,
+      contact_name = ?, contact_role = ?, contact_phone = ?,
       updated_at = datetime('now')
     WHERE id = 1`
   ).run(
     payload.logo_url,
+    payload.banner_url,
+    payload.dars_name,
+    payload.location,
+    payload.admission_status,
+    payload.features_text,
+    payload.organization_name,
     payload.contact_name,
     payload.contact_role,
     payload.contact_phone

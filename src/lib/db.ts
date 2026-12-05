@@ -114,6 +114,12 @@ function initSchema(db: DatabaseSyncType) {
     CREATE TABLE IF NOT EXISTS dars_info (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       logo_url TEXT NOT NULL DEFAULT '',
+      banner_url TEXT NOT NULL DEFAULT '',
+      dars_name TEXT NOT NULL DEFAULT '',
+      location TEXT NOT NULL DEFAULT '',
+      admission_status TEXT NOT NULL DEFAULT '',
+      features_text TEXT NOT NULL DEFAULT '',
+      organization_name TEXT NOT NULL DEFAULT '',
       contact_name TEXT NOT NULL DEFAULT '',
       contact_role TEXT NOT NULL DEFAULT '',
       contact_phone TEXT NOT NULL DEFAULT '',
@@ -227,6 +233,21 @@ function initSchema(db: DatabaseSyncType) {
   const existingDars = db.prepare("SELECT id FROM dars_info WHERE id = 1").get();
   if (!existingDars) {
     db.prepare("INSERT INTO dars_info (id) VALUES (1)").run();
+  }
+
+  for (const col of [
+    "banner_url",
+    "dars_name",
+    "location",
+    "admission_status",
+    "features_text",
+    "organization_name",
+  ]) {
+    try {
+      db.exec(`ALTER TABLE dars_info ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
+    } catch {
+      // Column already exists
+    }
   }
 }
 
