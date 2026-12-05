@@ -12,7 +12,11 @@
 @layer base {
   html,
   body {
+    max-width: 100%;
     overflow-x: hidden;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
     background: radial-gradient(circle at 85% 30%, #0d4644 0%, #09252e 45%, #061522 100%);
     background-attachment: fixed;
     color: #ffffff;
@@ -25,6 +29,15 @@
   h3,
   .font-display {
     font-family: "Plus Jakarta Sans", "Noto Sans Malayalam", system-ui, sans-serif;
+  }
+
+  /* Prevent iOS Safari auto-zoom when focusing inputs */
+  @media (max-width: 767px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   }
 }
 
@@ -75,4 +88,5 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+  touch-action: pan-x pan-y;
 }

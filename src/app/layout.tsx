@@ -1,5 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+  themeColor: "#061522",
+};
 
 const siteUrl =
   process.env.SITE_URL ||
@@ -51,6 +60,11 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "gfKebnMPZJnoBgT_-MLy9nKAlJ7eN-n50stPll7CRaE",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Muhammad Sa‘adi",
   },
 };
 
