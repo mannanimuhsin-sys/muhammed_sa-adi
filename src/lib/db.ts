@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync as DatabaseSyncType } from "node:sqlite";
 import { hashPassword } from "./auth";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 const DB_PATH = path.join(DATA_DIR, "portfolio.db");
 
-let dbInstance: DatabaseSync | null = null;
+let dbInstance: DatabaseSyncType | null = null;
 
 function ensureDirectories() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -18,7 +18,7 @@ function ensureDirectories() {
   }
 }
 
-function initSchema(db: DatabaseSync) {
+function initSchema(db: DatabaseSyncType) {
   db.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
@@ -193,9 +193,12 @@ function initSchema(db: DatabaseSync) {
   }
 }
 
-export function getDb(): DatabaseSync {
+export function getDb(): DatabaseSyncType {
   if (!dbInstance) {
     ensureDirectories();
+    const { DatabaseSync } = eval("require")("node:sqlite") as {
+      DatabaseSync: new (location: string) => DatabaseSyncType;
+    };
     dbInstance = new DatabaseSync(DB_PATH);
     initSchema(dbInstance);
   }

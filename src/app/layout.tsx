@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const siteUrl = process.env.SITE_URL || "https://muhammed-sa-adi.onrender.com";
+const siteUrl =
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://muhammed-sa-adi.onrender.com");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
