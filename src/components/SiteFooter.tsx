@@ -11,7 +11,7 @@ import {
   Send,
   User,
 } from "lucide-react";
-import { getDb } from "@/lib/db";
+import { listSocialLinks } from "@/lib/store";
 import MobileBottomNav from "./MobileBottomNav";
 
 interface SocialLinkRow {
@@ -65,14 +65,8 @@ export function getSocialButtonConfig(platform: string) {
   };
 }
 
-export default function SiteFooter() {
-  const db = getDb();
-  const socialLinks = db
-    .prepare(
-      "SELECT id, platform, label, url FROM social_links WHERE is_published = 1 ORDER BY sort_order ASC, id ASC"
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as SocialLinkRow[];
+export default async function SiteFooter() {
+  const socialLinks = (await listSocialLinks(false)) as SocialLinkRow[];
 
   const quickButtons = [
     { href: "/biography", label: "Biography", icon: User },

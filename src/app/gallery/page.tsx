@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Camera } from "lucide-react";
-import GalleryClient, {
-  type GalleryAlbumItem,
-  type GalleryPhotoItem,
-} from "@/components/GalleryClient";
+import GalleryClient from "@/components/GalleryClient";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { getDb } from "@/lib/db";
+import { listAlbums, listPhotos } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -18,23 +15,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/gallery" },
 };
 
-export default function GalleryPage() {
-  const db = getDb();
-  const photos = db
-    .prepare(
-      `SELECT p.*, a.title AS album_title
-       FROM gallery_photos p
-       LEFT JOIN gallery_albums a ON p.album_id = a.id
-       WHERE p.is_published = 1
-       ORDER BY p.created_at DESC, p.id DESC`
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as GalleryPhotoItem[];
-
-  const albums = db
-    .prepare("SELECT * FROM gallery_albums ORDER BY created_at DESC, id DESC")
-    .all()
-    .map((r) => ({ ...r })) as unknown as GalleryAlbumItem[];
+export default async function GalleryPage() {
+  const [photos, albums] = await Promise.all([
+    listPhotos(false),
+    listAlbums(),
+  ]);
 
   return (
     <div className="ref-bg-gradient flex min-h-screen flex-col text-white">

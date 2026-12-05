@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { getDb } from "@/lib/db";
+import { getBiography, listArticles, listInstitutions } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -58,25 +58,12 @@ interface ArticleRow {
   published_date: string;
 }
 
-export default function BiographyPage() {
-  const db = getDb();
-  const bio = db
-    .prepare("SELECT * FROM biography WHERE id = 1")
-    .get() as unknown as BiographyRow;
-
-  const institutions = db
-    .prepare(
-      "SELECT * FROM institutional_info WHERE is_published = 1 ORDER BY id DESC"
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as InstitutionalRow[];
-
-  const articles = db
-    .prepare(
-      "SELECT * FROM articles WHERE is_published = 1 ORDER BY created_at DESC, id DESC"
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as ArticleRow[];
+export default async function BiographyPage() {
+  const [bio, institutions, articles] = await Promise.all([
+    getBiography(),
+    listInstitutions(false),
+    listArticles(false),
+  ]);
 
   const personalFacts = [
     { label: "Full Name", value: bio?.full_name },

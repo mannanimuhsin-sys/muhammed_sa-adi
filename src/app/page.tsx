@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import SiteFooter, { getSocialButtonConfig } from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { getDb } from "@/lib/db";
+import { getSiteProfile, listInstitutions, listSocialLinks } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -69,25 +69,12 @@ const MAIN_SECTIONS = [
   },
 ] as const;
 
-export default function HomePage() {
-  const db = getDb();
-  const profile = db
-    .prepare("SELECT * FROM site_profile WHERE id = 1")
-    .get() as unknown as SiteProfileRow;
-
-  const socialLinks = db
-    .prepare(
-      "SELECT id, platform, label, url FROM social_links WHERE is_published = 1 ORDER BY sort_order ASC, id ASC"
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as SocialLinkRow[];
-
-  const institutions = db
-    .prepare(
-      "SELECT id, organization_name, role_title FROM institutional_info WHERE is_published = 1 ORDER BY id DESC"
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as InstitutionRow[];
+export default async function HomePage() {
+  const [profile, socialLinks, institutions] = await Promise.all([
+    getSiteProfile(),
+    listSocialLinks(false),
+    listInstitutions(false),
+  ]);
 
   return (
     <div className="ref-bg-gradient flex min-h-screen flex-col text-white">

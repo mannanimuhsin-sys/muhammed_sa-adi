@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
+import { getSiteProfile, saveSiteProfile } from "@/lib/store";
 
 export async function GET() {
-  const db = getDb();
-  const profile = db.prepare("SELECT * FROM site_profile WHERE id = 1").get();
+  const profile = await getSiteProfile();
   return NextResponse.json({ profile });
 }
 
@@ -15,27 +14,14 @@ export async function PUT(request: Request) {
 
   try {
     const body = (await request.json()) as Record<string, string>;
-    const db = getDb();
-    db.prepare(
-      `UPDATE site_profile SET
-        full_name_en = ?,
-        full_name_ml = ?,
-        designation_en = ?,
-        designation_ml = ?,
-        short_intro = ?,
-        official_photo_url = ?,
-        updated_at = datetime('now')
-      WHERE id = 1`
-    ).run(
-      (body.full_name_en ?? "").trim(),
-      (body.full_name_ml ?? "").trim(),
-      (body.designation_en ?? "").trim(),
-      (body.designation_ml ?? "").trim(),
-      (body.short_intro ?? "").trim(),
-      (body.official_photo_url ?? "").trim()
-    );
-
-    const profile = db.prepare("SELECT * FROM site_profile WHERE id = 1").get();
+    const profile = await saveSiteProfile({
+      full_name_en: body.full_name_en ?? "",
+      full_name_ml: body.full_name_ml ?? "",
+      designation_en: body.designation_en ?? "",
+      designation_ml: body.designation_ml ?? "",
+      short_intro: body.short_intro ?? "",
+      official_photo_url: body.official_photo_url ?? "",
+    });
     return NextResponse.json({ ok: true, profile });
   } catch {
     return NextResponse.json(

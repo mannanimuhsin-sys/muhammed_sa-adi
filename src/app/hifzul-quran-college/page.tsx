@@ -13,10 +13,8 @@ import {
 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import VideoLibraryClient, {
-  type VideoItem,
-} from "@/components/VideoLibraryClient";
-import { getDb } from "@/lib/db";
+import VideoLibraryClient from "@/components/VideoLibraryClient";
+import { getCollegeInfo, listCollegePhotos, listVideos } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -45,25 +43,12 @@ interface CollegePhotoRow {
   image_url: string;
 }
 
-export default function HifzulQuranCollegePage() {
-  const db = getDb();
-  const info = db
-    .prepare("SELECT * FROM college_info WHERE id = 1")
-    .get() as unknown as CollegeInfoRow;
-
-  const photos = db
-    .prepare(
-      "SELECT id, title, description, image_url FROM college_photos WHERE is_published = 1 ORDER BY created_at DESC, id DESC"
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as CollegePhotoRow[];
-
-  const videos = db
-    .prepare(
-      "SELECT * FROM videos WHERE section = 'college' AND is_published = 1 ORDER BY created_at DESC, id DESC"
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as VideoItem[];
+export default async function HifzulQuranCollegePage() {
+  const [info, photos, videos] = await Promise.all([
+    getCollegeInfo(),
+    listCollegePhotos(false),
+    listVideos("college", false),
+  ]);
 
   const textSections = [
     { key: "introduction", label: "Introduction (ആമുഖം)", value: info?.introduction, icon: Building2 },

@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
+import { createAlbum, deleteAlbum, listAlbums } from "@/lib/store";
 
 export async function GET() {
-  const db = getDb();
-  const albums = db
-    .prepare("SELECT * FROM gallery_albums ORDER BY created_at DESC, id DESC")
-    .all();
+  const albums = await listAlbums();
   return NextResponse.json({ albums });
 }
 
@@ -33,17 +30,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = getDb();
-    const res = db
-      .prepare(
-        "INSERT INTO gallery_albums (title, category, description) VALUES (?, ?, ?)"
-      )
-      .run(title, category, description);
-
-    const album = db
-      .prepare("SELECT * FROM gallery_albums WHERE id = ?")
-      .get(Number(res.lastInsertRowid));
-
+    const album = await createAlbum(title, category, description);
     return NextResponse.json({ ok: true, album });
   } catch {
     return NextResponse.json(
@@ -64,7 +51,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Album ID is required." }, { status: 400 });
   }
 
-  const db = getDb();
-  db.prepare("DELETE FROM gallery_albums WHERE id = ?").run(id);
+  await deleteAlbum(id);
   return NextResponse.json({ ok: true });
 }

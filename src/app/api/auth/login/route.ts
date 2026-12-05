@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { setAdminSessionCookie, verifyPassword } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import { getAdminAuth } from "@/lib/store";
 
 export async function POST(request: Request) {
   try {
@@ -14,11 +14,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = getDb();
-    const row = db
-      .prepare("SELECT password_hash, password_version FROM admin_auth WHERE id = 1")
-      .get() as { password_hash: string; password_version: number } | undefined;
-
+    const row = await getAdminAuth();
     if (!row || !verifyPassword(password, row.password_hash)) {
       return NextResponse.json(
         { error: "Invalid password. Please try again." },

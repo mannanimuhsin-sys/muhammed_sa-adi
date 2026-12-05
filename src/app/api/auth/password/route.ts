@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { hashPassword, setAdminSessionCookie, verifyPassword } from "@/lib/auth";
-import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
+import { getAdminAuth, updateAdminPassword } from "@/lib/store";
 
 export async function PUT(request: Request) {
   if (!(await requireAdmin())) {
@@ -33,11 +33,7 @@ export async function PUT(request: Request) {
       );
     }
 
-    const db = getDb();
-    const row = db
-      .prepare("SELECT password_hash, password_version FROM admin_auth WHERE id = 1")
-      .get() as { password_hash: string; password_version: number } | undefined;
-
+    const row = await getAdminAuth();
     if (!row || !verifyPassword(currentPassword, row.password_hash)) {
       return NextResponse.json(
         { error: "Current password is incorrect." },
@@ -48,10 +44,7 @@ export async function PUT(request: Request) {
     const nextVersion = row.password_version + 1;
     const nextHash = hashPassword(newPassword);
 
-    db.prepare(
-      "UPDATE admin_auth SET password_hash = ?, password_version = ?, updated_at = datetime('now') WHERE id = 1"
-    ).run(nextHash, nextVersion);
-
+    await updateAdminPassword(nextHash, nextVersion);
     await setAdminSessionCookie(nextVersion);
 
     return NextResponse.json({ ok: true, message: "Password updated successfully." });

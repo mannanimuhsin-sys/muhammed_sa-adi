@@ -1,21 +1,17 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
+import {
+  createSocialLink,
+  deleteSocialLink,
+  listSocialLinks,
+  updateSocialLink,
+} from "@/lib/store";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const includeAll = url.searchParams.get("all") === "1";
   const isAdmin = includeAll ? await isAdminAuthenticated() : false;
-
-  const db = getDb();
-  const links = db
-    .prepare(
-      isAdmin
-        ? "SELECT * FROM social_links ORDER BY sort_order ASC, id ASC"
-        : "SELECT * FROM social_links WHERE is_published = 1 ORDER BY sort_order ASC, id ASC"
-    )
-    .all();
-
+  const links = await listSocialLinks(isAdmin);
   return NextResponse.json({ links });
 }
 
@@ -42,22 +38,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = getDb();
-    const res = db
-      .prepare(
-        "INSERT INTO social_links (platform, label, url, is_published, sort_order) VALUES (?, ?, ?, ?, ?)"
-      )
-      .run(
-        platform,
-        (body.label ?? "").trim() || platform,
-        linkUrl,
-        body.is_published === false ? 0 : 1,
-        Number(body.sort_order ?? 0)
-      );
-
-    const link = db
-      .prepare("SELECT * FROM social_links WHERE id = ?")
-      .get(Number(res.lastInsertRowid));
+    const link = await createSocialLink({
+      platform,
+      label: (body.label ?? "").trim() || platform,
+      url: linkUrl,
+      is_published: body.is_published === false ? 0 : 1,
+      sort_order: Number(body.sort_order ?? 0),
+    });
     return NextResponse.json({ ok: true, link });
   } catch {
     return NextResponse.json(
@@ -87,25 +74,13 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Link ID is required." }, { status: 400 });
     }
 
-    const db = getDb();
-    db.prepare(
-      `UPDATE social_links SET
-        platform = ?,
-        label = ?,
-        url = ?,
-        is_published = ?,
-        sort_order = ?
-      WHERE id = ?`
-    ).run(
-      (body.platform ?? "").trim(),
-      (body.label ?? "").trim(),
-      (body.url ?? "").trim(),
-      body.is_published === false ? 0 : 1,
-      Number(body.sort_order ?? 0),
-      id
-    );
-
-    const link = db.prepare("SELECT * FROM social_links WHERE id = ?").get(id);
+    const link = await updateSocialLink(id, {
+      platform: (body.platform ?? "").trim(),
+      label: (body.label ?? "").trim(),
+      url: (body.url ?? "").trim(),
+      is_published: body.is_published === false ? 0 : 1,
+      sort_order: Number(body.sort_order ?? 0),
+    });
     return NextResponse.json({ ok: true, link });
   } catch {
     return NextResponse.json(
@@ -126,7 +101,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Link ID is required." }, { status: 400 });
   }
 
-  const db = getDb();
-  db.prepare("DELETE FROM social_links WHERE id = ?").run(id);
+  await deleteSocialLink(id);
   return NextResponse.json({ ok: true });
 }

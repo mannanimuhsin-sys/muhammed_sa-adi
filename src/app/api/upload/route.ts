@@ -4,6 +4,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { getDb, UPLOADS_DIR } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
+import { getSupabaseAdmin, hasSupabase, STORAGE_BUCKET } from "@/lib/supabase";
 
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -21,9 +22,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    // Ensure UPLOADS_DIR exists
-    getDb();
-
     const formData = await request.formData();
     const file = formData.get("file");
 
@@ -31,7 +29,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No image file provided." }, { status: 400 });
     }
 
-    const ext = ALLOWED_TYPES[file.type.toLowerCase()];
+    const mime = file.type.toLowerCase();
+    const ext = ALLOWED_TYPES[mime];
     if (!ext) {
       return NextResponse.json(
         { error: "Unsupported image format. Please upload JPG, PNG, WebP, or GIF." },
@@ -49,8 +48,40 @@ export async function POST(request: Request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     const filename = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
-    const targetPath = path.join(UPLOADS_DIR, filename);
 
+    if (hasSupabase()) {
+      const sb = getSupabaseAdmin();
+      // Ensure bucket exists (safe no-op if it already exists)
+      await sb.storage.createBucket(STORAGE_BUCKET, { public: true }).catch(() => {});
+
+      const { error } = await sb.storage
+        .from(STORAGE_BUCKET)
+        .upload(filename, buffer, {
+          contentType: mime,
+          upsert: false,
+        });
+
+      if (error) {
+        return NextResponse.json(
+          { error: `Storage upload failed: ${error.message}` },
+          { status: 500 }
+        );
+      }
+
+      const { data: pub } = sb.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filename);
+
+      return NextResponse.json({
+        ok: true,
+        url: pub.publicUrl,
+        filename,
+      });
+    }
+
+    // Local SQLite / filesystem fallback
+    getDb();
+    const targetPath = path.join(UPLOADS_DIR, filename);
     fs.writeFileSync(targetPath, buffer);
 
     return NextResponse.json({

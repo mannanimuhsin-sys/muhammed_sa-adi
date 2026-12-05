@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
+import { createVideo, deleteVideo, listVideos, updateVideo } from "@/lib/store";
 import { extractYouTubeId, getDefaultYouTubeThumbnail } from "@/lib/youtube";
 
 const VALID_SECTIONS = new Set(["class", "dars", "college"]);
@@ -11,19 +11,8 @@ export async function GET(request: Request) {
   const includeAll = url.searchParams.get("all") === "1";
   const isAdmin = includeAll ? await isAdminAuthenticated() : false;
 
-  const db = getDb();
-  if (section && VALID_SECTIONS.has(section)) {
-    const sql = isAdmin
-      ? "SELECT * FROM videos WHERE section = ? ORDER BY created_at DESC, id DESC"
-      : "SELECT * FROM videos WHERE section = ? AND is_published = 1 ORDER BY created_at DESC, id DESC";
-    const videos = db.prepare(sql).all(section);
-    return NextResponse.json({ videos });
-  }
-
-  const sql = isAdmin
-    ? "SELECT * FROM videos ORDER BY created_at DESC, id DESC"
-    : "SELECT * FROM videos WHERE is_published = 1 ORDER BY created_at DESC, id DESC";
-  const videos = db.prepare(sql).all();
+  const validSection = section && VALID_SECTIONS.has(section) ? section : null;
+  const videos = await listVideos(validSection, isAdmin);
   return NextResponse.json({ videos });
 }
 
@@ -69,28 +58,17 @@ export async function POST(request: Request) {
     const customThumb = (body.thumbnail_url ?? "").trim();
     const thumbnailUrl = customThumb || getDefaultYouTubeThumbnail(youtubeId);
 
-    const db = getDb();
-    const res = db
-      .prepare(
-        `INSERT INTO videos (
-          section, title, youtube_url, youtube_id, description, category, thumbnail_url, video_date, is_published
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        section,
-        title,
-        youtubeUrl,
-        youtubeId,
-        (body.description ?? "").trim(),
-        (body.category ?? "General").trim() || "General",
-        thumbnailUrl,
-        (body.video_date ?? "").trim(),
-        body.is_published === false ? 0 : 1
-      );
-
-    const video = db
-      .prepare("SELECT * FROM videos WHERE id = ?")
-      .get(Number(res.lastInsertRowid));
+    const video = await createVideo({
+      section: section as "class" | "dars" | "college",
+      title,
+      youtube_url: youtubeUrl,
+      youtube_id: youtubeId,
+      description: (body.description ?? "").trim(),
+      category: (body.category ?? "General").trim() || "General",
+      thumbnail_url: thumbnailUrl,
+      video_date: (body.video_date ?? "").trim(),
+      is_published: body.is_published === false ? 0 : 1,
+    });
 
     return NextResponse.json({ ok: true, video });
   } catch {
@@ -137,32 +115,17 @@ export async function PUT(request: Request) {
     const customThumb = (body.thumbnail_url ?? "").trim();
     const thumbnailUrl = customThumb || getDefaultYouTubeThumbnail(youtubeId);
 
-    const db = getDb();
-    db.prepare(
-      `UPDATE videos SET
-        title = ?,
-        youtube_url = ?,
-        youtube_id = ?,
-        description = ?,
-        category = ?,
-        thumbnail_url = ?,
-        video_date = ?,
-        is_published = ?,
-        updated_at = datetime('now')
-      WHERE id = ?`
-    ).run(
+    const video = await updateVideo(id, {
       title,
-      youtubeUrl,
-      youtubeId,
-      (body.description ?? "").trim(),
-      (body.category ?? "General").trim() || "General",
-      thumbnailUrl,
-      (body.video_date ?? "").trim(),
-      body.is_published === false ? 0 : 1,
-      id
-    );
+      youtube_url: youtubeUrl,
+      youtube_id: youtubeId,
+      description: (body.description ?? "").trim(),
+      category: (body.category ?? "General").trim() || "General",
+      thumbnail_url: thumbnailUrl,
+      video_date: (body.video_date ?? "").trim(),
+      is_published: body.is_published === false ? 0 : 1,
+    });
 
-    const video = db.prepare("SELECT * FROM videos WHERE id = ?").get(id);
     return NextResponse.json({ ok: true, video });
   } catch {
     return NextResponse.json(
@@ -183,7 +146,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Video ID is required." }, { status: 400 });
   }
 
-  const db = getDb();
-  db.prepare("DELETE FROM videos WHERE id = ?").run(id);
+  await deleteVideo(id);
   return NextResponse.json({ ok: true });
 }

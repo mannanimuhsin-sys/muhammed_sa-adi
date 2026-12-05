@@ -3,10 +3,8 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import VideoLibraryClient, {
-  type VideoItem,
-} from "@/components/VideoLibraryClient";
-import { getDb } from "@/lib/db";
+import VideoLibraryClient from "@/components/VideoLibraryClient";
+import { listVideos } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -17,14 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dars" },
 };
 
-export default function DarsPage() {
-  const db = getDb();
-  const videos = db
-    .prepare(
-      "SELECT * FROM videos WHERE section = 'dars' AND is_published = 1 ORDER BY created_at DESC, id DESC"
-    )
-    .all()
-    .map((r) => ({ ...r })) as unknown as VideoItem[];
+export default async function DarsPage() {
+  const videos = await listVideos("dars", false);
 
   return (
     <div className="ref-bg-gradient flex min-h-screen flex-col text-white">

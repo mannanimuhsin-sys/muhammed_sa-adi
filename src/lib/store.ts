@@ -1,0 +1,1222 @@
+import { hashPassword } from "./auth";
+import { getDb } from "./db";
+import { getSupabaseAdmin, hasSupabase } from "./supabase";
+
+/* -------------------------------------------------------------------------- */
+/* Types                                                                      */
+/* -------------------------------------------------------------------------- */
+export interface AdminAuthRow {
+  id: number;
+  password_hash: string;
+  password_version: number;
+}
+
+export interface SiteProfileRow {
+  id?: number;
+  full_name_en: string;
+  full_name_ml: string;
+  designation_en: string;
+  designation_ml: string;
+  short_intro: string;
+  official_photo_url: string;
+}
+
+export interface BiographyRow {
+  id?: number;
+  full_name: string;
+  date_of_birth: string;
+  birthplace: string;
+  native_place: string;
+  family_background: string;
+  general_education: string;
+  islamic_education: string;
+  teachers_mentors: string;
+  qualifications: string;
+  teaching_career: string;
+  religious_activities: string;
+  organizational_responsibilities: string;
+  achievements: string;
+  additional_notes: string;
+}
+
+export interface AlbumRow {
+  id: number;
+  title: string;
+  category: string;
+  description: string;
+  created_at?: string;
+}
+
+export interface PhotoRow {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  album_id: number | null;
+  album_title: string | null;
+  image_url: string;
+  allow_download: number;
+  is_published: number;
+  created_at?: string;
+}
+
+export interface VideoRow {
+  id: number;
+  section: "class" | "dars" | "college";
+  title: string;
+  youtube_url: string;
+  youtube_id: string;
+  description: string;
+  category: string;
+  thumbnail_url: string;
+  video_date: string;
+  is_published: number;
+  created_at?: string;
+}
+
+export interface CollegeInfoRow {
+  id?: number;
+  college_name: string;
+  location: string;
+  introduction: string;
+  history: string;
+  objectives: string;
+  educational_activities: string;
+  academic_programmes: string;
+  contact_info: string;
+}
+
+export interface CollegePhotoRow {
+  id: number;
+  title: string;
+  description: string;
+  image_url: string;
+  is_published: number;
+  created_at?: string;
+}
+
+export interface InstitutionRow {
+  id: number;
+  organization_name: string;
+  role_title: string;
+  period: string;
+  description: string;
+  is_published: number;
+}
+
+export interface ArticleRow {
+  id: number;
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  published_date: string;
+  is_published: number;
+}
+
+export interface SocialLinkRow {
+  id: number;
+  platform: string;
+  label: string;
+  url: string;
+  is_published: number;
+  sort_order: number;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Auth                                                                       */
+/* -------------------------------------------------------------------------- */
+export async function getAdminAuth(): Promise<AdminAuthRow | null> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("admin_auth")
+      .select("id, password_hash, password_version")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) return null;
+    if (data) return data as AdminAuthRow;
+
+    const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || "0634";
+    const hashed = hashPassword(initialPassword);
+    const { data: inserted } = await sb
+      .from("admin_auth")
+      .insert({ id: 1, password_hash: hashed, password_version: 1 })
+      .select("id, password_hash, password_version")
+      .single();
+    return (inserted as AdminAuthRow) || null;
+  }
+
+  const db = getDb();
+  const row = db
+    .prepare("SELECT id, password_hash, password_version FROM admin_auth WHERE id = 1")
+    .get();
+  return row ? ({ ...row } as unknown as AdminAuthRow) : null;
+}
+
+export async function updateAdminPassword(
+  nextHash: string,
+  nextVersion: number
+): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb
+      .from("admin_auth")
+      .update({
+        password_hash: nextHash,
+        password_version: nextVersion,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
+    return;
+  }
+
+  const db = getDb();
+  db.prepare(
+    "UPDATE admin_auth SET password_hash = ?, password_version = ?, updated_at = datetime('now') WHERE id = 1"
+  ).run(nextHash, nextVersion);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Profile                                                                    */
+/* -------------------------------------------------------------------------- */
+const DEFAULT_PROFILE: SiteProfileRow = {
+  full_name_en: "MUHAMMAD SA‘ADI VALANCHERY",
+  full_name_ml: "മുഹമ്മദ് സഅദി വളാഞ്ചേരി",
+  designation_en: "Islamic Scholar & Religious Educator",
+  designation_ml: "വൈസ് പ്രസിഡണ്ട്, കാസർകോഡ് ജില്ലാ ജംഈയ്യത്തുൽ മുദരിസീൻ",
+  short_intro: "",
+  official_photo_url: "",
+};
+
+export async function getSiteProfile(): Promise<SiteProfileRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("site_profile")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+    if (!error && data) return data as SiteProfileRow;
+    if (!error && !data) {
+      await sb.from("site_profile").upsert({ id: 1, ...DEFAULT_PROFILE });
+    }
+    return DEFAULT_PROFILE;
+  }
+
+  const db = getDb();
+  const row = db.prepare("SELECT * FROM site_profile WHERE id = 1").get();
+  return row ? ({ ...row } as unknown as SiteProfileRow) : DEFAULT_PROFILE;
+}
+
+export async function saveSiteProfile(
+  input: SiteProfileRow
+): Promise<SiteProfileRow> {
+  const payload = {
+    full_name_en: (input.full_name_en ?? "").trim(),
+    full_name_ml: (input.full_name_ml ?? "").trim(),
+    designation_en: (input.designation_en ?? "").trim(),
+    designation_ml: (input.designation_ml ?? "").trim(),
+    short_intro: (input.short_intro ?? "").trim(),
+    official_photo_url: (input.official_photo_url ?? "").trim(),
+  };
+
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("site_profile")
+      .upsert({ id: 1, ...payload, updated_at: new Date().toISOString() })
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as SiteProfileRow;
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE site_profile SET
+      full_name_en = ?, full_name_ml = ?, designation_en = ?,
+      designation_ml = ?, short_intro = ?, official_photo_url = ?,
+      updated_at = datetime('now')
+    WHERE id = 1`
+  ).run(
+    payload.full_name_en,
+    payload.full_name_ml,
+    payload.designation_en,
+    payload.designation_ml,
+    payload.short_intro,
+    payload.official_photo_url
+  );
+  return getSiteProfile();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Biography                                                                  */
+/* -------------------------------------------------------------------------- */
+const DEFAULT_BIO: BiographyRow = {
+  full_name: "MUHAMMAD SA‘ADI VALANCHERY (മുഹമ്മദ് സഅദി വളാഞ്ചേരി)",
+  date_of_birth: "",
+  birthplace: "",
+  native_place: "",
+  family_background: "",
+  general_education: "",
+  islamic_education: "",
+  teachers_mentors: "",
+  qualifications: "",
+  teaching_career: "",
+  religious_activities: "",
+  organizational_responsibilities: "",
+  achievements: "",
+  additional_notes: "",
+};
+
+export async function getBiography(): Promise<BiographyRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("biography")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+    if (!error && data) return data as BiographyRow;
+    return DEFAULT_BIO;
+  }
+
+  const db = getDb();
+  const row = db.prepare("SELECT * FROM biography WHERE id = 1").get();
+  return row ? ({ ...row } as unknown as BiographyRow) : DEFAULT_BIO;
+}
+
+export async function saveBiography(
+  input: Record<string, string>
+): Promise<BiographyRow> {
+  const payload = {
+    full_name: (input.full_name ?? "").trim(),
+    date_of_birth: (input.date_of_birth ?? "").trim(),
+    birthplace: (input.birthplace ?? "").trim(),
+    native_place: (input.native_place ?? "").trim(),
+    family_background: (input.family_background ?? "").trim(),
+    general_education: (input.general_education ?? "").trim(),
+    islamic_education: (input.islamic_education ?? "").trim(),
+    teachers_mentors: (input.teachers_mentors ?? "").trim(),
+    qualifications: (input.qualifications ?? "").trim(),
+    teaching_career: (input.teaching_career ?? "").trim(),
+    religious_activities: (input.religious_activities ?? "").trim(),
+    organizational_responsibilities: (
+      input.organizational_responsibilities ?? ""
+    ).trim(),
+    achievements: (input.achievements ?? "").trim(),
+    additional_notes: (input.additional_notes ?? "").trim(),
+  };
+
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("biography")
+      .upsert({ id: 1, ...payload, updated_at: new Date().toISOString() })
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as BiographyRow;
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE biography SET
+      full_name = ?, date_of_birth = ?, birthplace = ?, native_place = ?,
+      family_background = ?, general_education = ?, islamic_education = ?,
+      teachers_mentors = ?, qualifications = ?, teaching_career = ?,
+      religious_activities = ?, organizational_responsibilities = ?,
+      achievements = ?, additional_notes = ?, updated_at = datetime('now')
+    WHERE id = 1`
+  ).run(
+    payload.full_name,
+    payload.date_of_birth,
+    payload.birthplace,
+    payload.native_place,
+    payload.family_background,
+    payload.general_education,
+    payload.islamic_education,
+    payload.teachers_mentors,
+    payload.qualifications,
+    payload.teaching_career,
+    payload.religious_activities,
+    payload.organizational_responsibilities,
+    payload.achievements,
+    payload.additional_notes
+  );
+  return getBiography();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Gallery Albums & Photos                                                    */
+/* -------------------------------------------------------------------------- */
+export async function listAlbums(): Promise<AlbumRow[]> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("gallery_albums")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+    if (error || !data) return [];
+    return data as AlbumRow[];
+  }
+
+  const db = getDb();
+  return db
+    .prepare("SELECT * FROM gallery_albums ORDER BY created_at DESC, id DESC")
+    .all()
+    .map((r) => ({ ...r })) as unknown as AlbumRow[];
+}
+
+export async function createAlbum(
+  title: string,
+  category: string,
+  description: string
+): Promise<AlbumRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("gallery_albums")
+      .insert({ title, category, description })
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as AlbumRow;
+  }
+
+  const db = getDb();
+  const res = db
+    .prepare(
+      "INSERT INTO gallery_albums (title, category, description) VALUES (?, ?, ?)"
+    )
+    .run(title, category, description);
+  const row = db
+    .prepare("SELECT * FROM gallery_albums WHERE id = ?")
+    .get(Number(res.lastInsertRowid));
+  return { ...row } as unknown as AlbumRow;
+}
+
+export async function deleteAlbum(id: number): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from("gallery_albums").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM gallery_albums WHERE id = ?").run(id);
+}
+
+export async function listPhotos(includeUnpublished: boolean): Promise<PhotoRow[]> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    let q = sb
+      .from("gallery_photos")
+      .select("*, gallery_albums(title)")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+    if (!includeUnpublished) {
+      q = q.eq("is_published", 1);
+    }
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return (data as Array<Record<string, unknown>>).map((row) => {
+      const alb = row.gallery_albums as { title?: string } | null;
+      return {
+        id: Number(row.id),
+        title: String(row.title ?? ""),
+        description: String(row.description ?? ""),
+        category: String(row.category ?? ""),
+        album_id: row.album_id ? Number(row.album_id) : null,
+        album_title: alb?.title ?? null,
+        image_url: String(row.image_url ?? ""),
+        allow_download: Number(row.allow_download ?? 1),
+        is_published: Number(row.is_published ?? 1),
+        created_at: String(row.created_at ?? ""),
+      };
+    });
+  }
+
+  const db = getDb();
+  const sql = includeUnpublished
+    ? `SELECT p.*, a.title AS album_title
+       FROM gallery_photos p
+       LEFT JOIN gallery_albums a ON p.album_id = a.id
+       ORDER BY p.created_at DESC, p.id DESC`
+    : `SELECT p.*, a.title AS album_title
+       FROM gallery_photos p
+       LEFT JOIN gallery_albums a ON p.album_id = a.id
+       WHERE p.is_published = 1
+       ORDER BY p.created_at DESC, p.id DESC`;
+  return db
+    .prepare(sql)
+    .all()
+    .map((r) => ({ ...r })) as unknown as PhotoRow[];
+}
+
+export async function createPhoto(input: {
+  title: string;
+  description: string;
+  category: string;
+  album_id: number | null;
+  image_url: string;
+  allow_download: number;
+  is_published: number;
+}): Promise<PhotoRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("gallery_photos")
+      .insert(input)
+      .select("*, gallery_albums(title)")
+      .single();
+    if (error) throw new Error(error.message);
+    const row = data as Record<string, unknown>;
+    const alb = row.gallery_albums as { title?: string } | null;
+    return {
+      id: Number(row.id),
+      title: String(row.title ?? ""),
+      description: String(row.description ?? ""),
+      category: String(row.category ?? ""),
+      album_id: row.album_id ? Number(row.album_id) : null,
+      album_title: alb?.title ?? null,
+      image_url: String(row.image_url ?? ""),
+      allow_download: Number(row.allow_download ?? 1),
+      is_published: Number(row.is_published ?? 1),
+    };
+  }
+
+  const db = getDb();
+  const res = db
+    .prepare(
+      `INSERT INTO gallery_photos (
+        title, description, category, album_id, image_url, allow_download, is_published
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      input.title,
+      input.description,
+      input.category,
+      input.album_id,
+      input.image_url,
+      input.allow_download,
+      input.is_published
+    );
+  const row = db
+    .prepare(
+      `SELECT p.*, a.title AS album_title
+       FROM gallery_photos p
+       LEFT JOIN gallery_albums a ON p.album_id = a.id
+       WHERE p.id = ?`
+    )
+    .get(Number(res.lastInsertRowid));
+  return { ...row } as unknown as PhotoRow;
+}
+
+export async function updatePhoto(
+  id: number,
+  input: {
+    title: string;
+    description: string;
+    category: string;
+    album_id: number | null;
+    allow_download: number;
+    is_published: number;
+  }
+): Promise<PhotoRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("gallery_photos")
+      .update(input)
+      .eq("id", id)
+      .select("*, gallery_albums(title)")
+      .single();
+    if (error) throw new Error(error.message);
+    const row = data as Record<string, unknown>;
+    const alb = row.gallery_albums as { title?: string } | null;
+    return {
+      id: Number(row.id),
+      title: String(row.title ?? ""),
+      description: String(row.description ?? ""),
+      category: String(row.category ?? ""),
+      album_id: row.album_id ? Number(row.album_id) : null,
+      album_title: alb?.title ?? null,
+      image_url: String(row.image_url ?? ""),
+      allow_download: Number(row.allow_download ?? 1),
+      is_published: Number(row.is_published ?? 1),
+    };
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE gallery_photos SET
+      title = ?, description = ?, category = ?, album_id = ?, allow_download = ?, is_published = ?
+    WHERE id = ?`
+  ).run(
+    input.title,
+    input.description,
+    input.category,
+    input.album_id,
+    input.allow_download,
+    input.is_published,
+    id
+  );
+  const row = db
+    .prepare(
+      `SELECT p.*, a.title AS album_title
+       FROM gallery_photos p
+       LEFT JOIN gallery_albums a ON p.album_id = a.id
+       WHERE p.id = ?`
+    )
+    .get(id);
+  return { ...row } as unknown as PhotoRow;
+}
+
+export async function deletePhoto(id: number): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from("gallery_photos").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM gallery_photos WHERE id = ?").run(id);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Videos                                                                     */
+/* -------------------------------------------------------------------------- */
+export async function listVideos(
+  section: string | null,
+  includeUnpublished: boolean
+): Promise<VideoRow[]> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    let q = sb
+      .from("videos")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+    if (section) q = q.eq("section", section);
+    if (!includeUnpublished) q = q.eq("is_published", 1);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return data as VideoRow[];
+  }
+
+  const db = getDb();
+  if (section) {
+    const sql = includeUnpublished
+      ? "SELECT * FROM videos WHERE section = ? ORDER BY created_at DESC, id DESC"
+      : "SELECT * FROM videos WHERE section = ? AND is_published = 1 ORDER BY created_at DESC, id DESC";
+    return db
+      .prepare(sql)
+      .all(section)
+      .map((r) => ({ ...r })) as unknown as VideoRow[];
+  }
+  const sql = includeUnpublished
+    ? "SELECT * FROM videos ORDER BY created_at DESC, id DESC"
+    : "SELECT * FROM videos WHERE is_published = 1 ORDER BY created_at DESC, id DESC";
+  return db
+    .prepare(sql)
+    .all()
+    .map((r) => ({ ...r })) as unknown as VideoRow[];
+}
+
+export async function createVideo(input: {
+  section: "class" | "dars" | "college";
+  title: string;
+  youtube_url: string;
+  youtube_id: string;
+  description: string;
+  category: string;
+  thumbnail_url: string;
+  video_date: string;
+  is_published: number;
+}): Promise<VideoRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("videos")
+      .insert(input)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as VideoRow;
+  }
+
+  const db = getDb();
+  const res = db
+    .prepare(
+      `INSERT INTO videos (
+        section, title, youtube_url, youtube_id, description, category, thumbnail_url, video_date, is_published
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      input.section,
+      input.title,
+      input.youtube_url,
+      input.youtube_id,
+      input.description,
+      input.category,
+      input.thumbnail_url,
+      input.video_date,
+      input.is_published
+    );
+  const row = db
+    .prepare("SELECT * FROM videos WHERE id = ?")
+    .get(Number(res.lastInsertRowid));
+  return { ...row } as unknown as VideoRow;
+}
+
+export async function updateVideo(
+  id: number,
+  input: {
+    title: string;
+    youtube_url: string;
+    youtube_id: string;
+    description: string;
+    category: string;
+    thumbnail_url: string;
+    video_date: string;
+    is_published: number;
+  }
+): Promise<VideoRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("videos")
+      .update({ ...input, updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as VideoRow;
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE videos SET
+      title = ?, youtube_url = ?, youtube_id = ?, description = ?, category = ?,
+      thumbnail_url = ?, video_date = ?, is_published = ?, updated_at = datetime('now')
+    WHERE id = ?`
+  ).run(
+    input.title,
+    input.youtube_url,
+    input.youtube_id,
+    input.description,
+    input.category,
+    input.thumbnail_url,
+    input.video_date,
+    input.is_published,
+    id
+  );
+  const row = db.prepare("SELECT * FROM videos WHERE id = ?").get(id);
+  return { ...row } as unknown as VideoRow;
+}
+
+export async function deleteVideo(id: number): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from("videos").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM videos WHERE id = ?").run(id);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hifzul Quran College                                                       */
+/* -------------------------------------------------------------------------- */
+const DEFAULT_COLLEGE: CollegeInfoRow = {
+  college_name: "Hifzul Quran College (ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്)",
+  location: "",
+  introduction: "",
+  history: "",
+  objectives: "",
+  educational_activities: "",
+  academic_programmes: "",
+  contact_info: "",
+};
+
+export async function getCollegeInfo(): Promise<CollegeInfoRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("college_info")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+    if (!error && data) return data as CollegeInfoRow;
+    return DEFAULT_COLLEGE;
+  }
+  const db = getDb();
+  const row = db.prepare("SELECT * FROM college_info WHERE id = 1").get();
+  return row ? ({ ...row } as unknown as CollegeInfoRow) : DEFAULT_COLLEGE;
+}
+
+export async function saveCollegeInfo(
+  input: Record<string, string>
+): Promise<CollegeInfoRow> {
+  const payload = {
+    college_name: (input.college_name ?? "").trim(),
+    location: (input.location ?? "").trim(),
+    introduction: (input.introduction ?? "").trim(),
+    history: (input.history ?? "").trim(),
+    objectives: (input.objectives ?? "").trim(),
+    educational_activities: (input.educational_activities ?? "").trim(),
+    academic_programmes: (input.academic_programmes ?? "").trim(),
+    contact_info: (input.contact_info ?? "").trim(),
+  };
+
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("college_info")
+      .upsert({ id: 1, ...payload, updated_at: new Date().toISOString() })
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as CollegeInfoRow;
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE college_info SET
+      college_name = ?, location = ?, introduction = ?, history = ?,
+      objectives = ?, educational_activities = ?, academic_programmes = ?,
+      contact_info = ?, updated_at = datetime('now')
+    WHERE id = 1`
+  ).run(
+    payload.college_name,
+    payload.location,
+    payload.introduction,
+    payload.history,
+    payload.objectives,
+    payload.educational_activities,
+    payload.academic_programmes,
+    payload.contact_info
+  );
+  return getCollegeInfo();
+}
+
+export async function listCollegePhotos(
+  includeUnpublished: boolean
+): Promise<CollegePhotoRow[]> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    let q = sb
+      .from("college_photos")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+    if (!includeUnpublished) q = q.eq("is_published", 1);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return data as CollegePhotoRow[];
+  }
+
+  const db = getDb();
+  const sql = includeUnpublished
+    ? "SELECT * FROM college_photos ORDER BY created_at DESC, id DESC"
+    : "SELECT * FROM college_photos WHERE is_published = 1 ORDER BY created_at DESC, id DESC";
+  return db
+    .prepare(sql)
+    .all()
+    .map((r) => ({ ...r })) as unknown as CollegePhotoRow[];
+}
+
+export async function createCollegePhoto(input: {
+  title: string;
+  description: string;
+  image_url: string;
+  is_published: number;
+}): Promise<CollegePhotoRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("college_photos")
+      .insert(input)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as CollegePhotoRow;
+  }
+
+  const db = getDb();
+  const res = db
+    .prepare(
+      "INSERT INTO college_photos (title, description, image_url, is_published) VALUES (?, ?, ?, ?)"
+    )
+    .run(input.title, input.description, input.image_url, input.is_published);
+  const row = db
+    .prepare("SELECT * FROM college_photos WHERE id = ?")
+    .get(Number(res.lastInsertRowid));
+  return { ...row } as unknown as CollegePhotoRow;
+}
+
+export async function deleteCollegePhoto(id: number): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from("college_photos").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM college_photos WHERE id = ?").run(id);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Institutional Info                                                         */
+/* -------------------------------------------------------------------------- */
+export async function listInstitutions(
+  includeUnpublished: boolean
+): Promise<InstitutionRow[]> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    let q = sb
+      .from("institutional_info")
+      .select("*")
+      .order("id", { ascending: false });
+    if (!includeUnpublished) q = q.eq("is_published", 1);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return data as InstitutionRow[];
+  }
+
+  const db = getDb();
+  const sql = includeUnpublished
+    ? "SELECT * FROM institutional_info ORDER BY id DESC"
+    : "SELECT * FROM institutional_info WHERE is_published = 1 ORDER BY id DESC";
+  return db
+    .prepare(sql)
+    .all()
+    .map((r) => ({ ...r })) as unknown as InstitutionRow[];
+}
+
+export async function createInstitution(input: {
+  organization_name: string;
+  role_title: string;
+  period: string;
+  description: string;
+  is_published: number;
+}): Promise<InstitutionRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("institutional_info")
+      .insert(input)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as InstitutionRow;
+  }
+
+  const db = getDb();
+  const res = db
+    .prepare(
+      "INSERT INTO institutional_info (organization_name, role_title, period, description, is_published) VALUES (?, ?, ?, ?, ?)"
+    )
+    .run(
+      input.organization_name,
+      input.role_title,
+      input.period,
+      input.description,
+      input.is_published
+    );
+  const row = db
+    .prepare("SELECT * FROM institutional_info WHERE id = ?")
+    .get(Number(res.lastInsertRowid));
+  return { ...row } as unknown as InstitutionRow;
+}
+
+export async function updateInstitution(
+  id: number,
+  input: {
+    organization_name: string;
+    role_title: string;
+    period: string;
+    description: string;
+    is_published: number;
+  }
+): Promise<InstitutionRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("institutional_info")
+      .update(input)
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as InstitutionRow;
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE institutional_info SET
+      organization_name = ?, role_title = ?, period = ?, description = ?, is_published = ?
+    WHERE id = ?`
+  ).run(
+    input.organization_name,
+    input.role_title,
+    input.period,
+    input.description,
+    input.is_published,
+    id
+  );
+  const row = db
+    .prepare("SELECT * FROM institutional_info WHERE id = ?")
+    .get(id);
+  return { ...row } as unknown as InstitutionRow;
+}
+
+export async function deleteInstitution(id: number): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from("institutional_info").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM institutional_info WHERE id = ?").run(id);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Articles                                                                   */
+/* -------------------------------------------------------------------------- */
+export async function listArticles(
+  includeUnpublished: boolean
+): Promise<ArticleRow[]> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    let q = sb
+      .from("articles")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+    if (!includeUnpublished) q = q.eq("is_published", 1);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return data as ArticleRow[];
+  }
+
+  const db = getDb();
+  const sql = includeUnpublished
+    ? "SELECT * FROM articles ORDER BY created_at DESC, id DESC"
+    : "SELECT * FROM articles WHERE is_published = 1 ORDER BY created_at DESC, id DESC";
+  return db
+    .prepare(sql)
+    .all()
+    .map((r) => ({ ...r })) as unknown as ArticleRow[];
+}
+
+export async function createArticle(input: {
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  published_date: string;
+  is_published: number;
+}): Promise<ArticleRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("articles")
+      .insert(input)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as ArticleRow;
+  }
+
+  const db = getDb();
+  const res = db
+    .prepare(
+      `INSERT INTO articles (title, category, summary, content, published_date, is_published)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      input.title,
+      input.category,
+      input.summary,
+      input.content,
+      input.published_date,
+      input.is_published
+    );
+  const row = db
+    .prepare("SELECT * FROM articles WHERE id = ?")
+    .get(Number(res.lastInsertRowid));
+  return { ...row } as unknown as ArticleRow;
+}
+
+export async function updateArticle(
+  id: number,
+  input: {
+    title: string;
+    category: string;
+    summary: string;
+    content: string;
+    published_date: string;
+    is_published: number;
+  }
+): Promise<ArticleRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("articles")
+      .update({ ...input, updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as ArticleRow;
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE articles SET
+      title = ?, category = ?, summary = ?, content = ?, published_date = ?, is_published = ?, updated_at = datetime('now')
+    WHERE id = ?`
+  ).run(
+    input.title,
+    input.category,
+    input.summary,
+    input.content,
+    input.published_date,
+    input.is_published,
+    id
+  );
+  const row = db.prepare("SELECT * FROM articles WHERE id = ?").get(id);
+  return { ...row } as unknown as ArticleRow;
+}
+
+export async function deleteArticle(id: number): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from("articles").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM articles WHERE id = ?").run(id);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Social Links                                                               */
+/* -------------------------------------------------------------------------- */
+export async function listSocialLinks(
+  includeUnpublished: boolean
+): Promise<SocialLinkRow[]> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    let q = sb
+      .from("social_links")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true });
+    if (!includeUnpublished) q = q.eq("is_published", 1);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return data as SocialLinkRow[];
+  }
+
+  const db = getDb();
+  const sql = includeUnpublished
+    ? "SELECT * FROM social_links ORDER BY sort_order ASC, id ASC"
+    : "SELECT * FROM social_links WHERE is_published = 1 ORDER BY sort_order ASC, id ASC";
+  return db
+    .prepare(sql)
+    .all()
+    .map((r) => ({ ...r })) as unknown as SocialLinkRow[];
+}
+
+export async function createSocialLink(input: {
+  platform: string;
+  label: string;
+  url: string;
+  is_published: number;
+  sort_order: number;
+}): Promise<SocialLinkRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("social_links")
+      .insert(input)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as SocialLinkRow;
+  }
+
+  const db = getDb();
+  const res = db
+    .prepare(
+      "INSERT INTO social_links (platform, label, url, is_published, sort_order) VALUES (?, ?, ?, ?, ?)"
+    )
+    .run(
+      input.platform,
+      input.label,
+      input.url,
+      input.is_published,
+      input.sort_order
+    );
+  const row = db
+    .prepare("SELECT * FROM social_links WHERE id = ?")
+    .get(Number(res.lastInsertRowid));
+  return { ...row } as unknown as SocialLinkRow;
+}
+
+export async function updateSocialLink(
+  id: number,
+  input: {
+    platform: string;
+    label: string;
+    url: string;
+    is_published: number;
+    sort_order: number;
+  }
+): Promise<SocialLinkRow> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("social_links")
+      .update(input)
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return data as SocialLinkRow;
+  }
+
+  const db = getDb();
+  db.prepare(
+    `UPDATE social_links SET platform = ?, label = ?, url = ?, is_published = ?, sort_order = ? WHERE id = ?`
+  ).run(
+    input.platform,
+    input.label,
+    input.url,
+    input.is_published,
+    input.sort_order,
+    id
+  );
+  const row = db.prepare("SELECT * FROM social_links WHERE id = ?").get(id);
+  return { ...row } as unknown as SocialLinkRow;
+}
+
+export async function deleteSocialLink(id: number): Promise<void> {
+  if (hasSupabase()) {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from("social_links").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM social_links WHERE id = ?").run(id);
+}

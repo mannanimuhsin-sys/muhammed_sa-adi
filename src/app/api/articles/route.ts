@@ -1,21 +1,17 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
+import {
+  createArticle,
+  deleteArticle,
+  listArticles,
+  updateArticle,
+} from "@/lib/store";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const includeAll = url.searchParams.get("all") === "1";
   const isAdmin = includeAll ? await isAdminAuthenticated() : false;
-
-  const db = getDb();
-  const articles = db
-    .prepare(
-      isAdmin
-        ? "SELECT * FROM articles ORDER BY created_at DESC, id DESC"
-        : "SELECT * FROM articles WHERE is_published = 1 ORDER BY created_at DESC, id DESC"
-    )
-    .all();
-
+  const articles = await listArticles(isAdmin);
   return NextResponse.json({ articles });
 }
 
@@ -39,24 +35,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Title is required." }, { status: 400 });
     }
 
-    const db = getDb();
-    const res = db
-      .prepare(
-        `INSERT INTO articles (title, category, summary, content, published_date, is_published)
-         VALUES (?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        title,
-        (body.category ?? "Article").trim() || "Article",
-        (body.summary ?? "").trim(),
-        (body.content ?? "").trim(),
-        (body.published_date ?? "").trim(),
-        body.is_published === false ? 0 : 1
-      );
-
-    const article = db
-      .prepare("SELECT * FROM articles WHERE id = ?")
-      .get(Number(res.lastInsertRowid));
+    const article = await createArticle({
+      title,
+      category: (body.category ?? "Article").trim() || "Article",
+      summary: (body.summary ?? "").trim(),
+      content: (body.content ?? "").trim(),
+      published_date: (body.published_date ?? "").trim(),
+      is_published: body.is_published === false ? 0 : 1,
+    });
     return NextResponse.json({ ok: true, article });
   } catch {
     return NextResponse.json(
@@ -86,28 +72,14 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Article ID is required." }, { status: 400 });
     }
 
-    const db = getDb();
-    db.prepare(
-      `UPDATE articles SET
-        title = ?,
-        category = ?,
-        summary = ?,
-        content = ?,
-        published_date = ?,
-        is_published = ?,
-        updated_at = datetime('now')
-      WHERE id = ?`
-    ).run(
-      (body.title ?? "").trim(),
-      (body.category ?? "Article").trim() || "Article",
-      (body.summary ?? "").trim(),
-      (body.content ?? "").trim(),
-      (body.published_date ?? "").trim(),
-      body.is_published === false ? 0 : 1,
-      id
-    );
-
-    const article = db.prepare("SELECT * FROM articles WHERE id = ?").get(id);
+    const article = await updateArticle(id, {
+      title: (body.title ?? "").trim(),
+      category: (body.category ?? "Article").trim() || "Article",
+      summary: (body.summary ?? "").trim(),
+      content: (body.content ?? "").trim(),
+      published_date: (body.published_date ?? "").trim(),
+      is_published: body.is_published === false ? 0 : 1,
+    });
     return NextResponse.json({ ok: true, article });
   } catch {
     return NextResponse.json(
@@ -128,7 +100,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Article ID is required." }, { status: 400 });
   }
 
-  const db = getDb();
-  db.prepare("DELETE FROM articles WHERE id = ?").run(id);
+  await deleteArticle(id);
   return NextResponse.json({ ok: true });
 }
