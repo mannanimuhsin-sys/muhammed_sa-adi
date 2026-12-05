@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.SITE_URL || "http://localhost:3000";
+  const baseUrl = process.env.SITE_URL || "https://muhammed-sa-adi.onrender.com";
   const now = new Date();
 
   return [

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const siteUrl = process.env.SITE_URL || "http://localhost:3000";
+const siteUrl = process.env.SITE_URL || "https://muhammed-sa-adi.onrender.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
