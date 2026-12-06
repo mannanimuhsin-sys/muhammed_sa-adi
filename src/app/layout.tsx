@@ -1,7 +1,18 @@
 import type { Metadata, Viewport } from "next";
+import { cache } from "react";
+import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import { getProfileIconVersion } from "@/lib/icon-version";
 import { getSiteProfile } from "@/lib/store";
 import "./globals.css";
+
+const getCachedIconVersion = cache(async (): Promise<string> => {
+  try {
+    const profile = await getSiteProfile();
+    return getProfileIconVersion(profile.official_photo_url);
+  } catch {
+    return "default";
+  }
+});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -19,13 +30,7 @@ const siteUrl =
     : "https://muhammed-sa-adi.onrender.com");
 
 export async function generateMetadata(): Promise<Metadata> {
-  let iconVersion = "default";
-  try {
-    const profile = await getSiteProfile();
-    iconVersion = getProfileIconVersion(profile.official_photo_url);
-  } catch {
-    iconVersion = "default";
-  }
+  const iconVersion = await getCachedIconVersion();
 
   return {
     metadataBase: new URL(siteUrl),
@@ -117,11 +122,29 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const iconVersion = await getCachedIconVersion();
+  const earlyInstallScript = `
+    (function () {
+      try {
+        window.__deferredInstallPrompt = null;
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+          window.__deferredInstallPrompt = e;
+          window.dispatchEvent(new Event("usthad:beforeinstallprompt"));
+        });
+        window.addEventListener("appinstalled", function () {
+          window.__deferredInstallPrompt = null;
+          try { localStorage.setItem("usthad_app_installed", "1"); } catch (err) {}
+          window.dispatchEvent(new Event("usthad:appinstalled"));
+        });
+      } catch (err) {}
+    })();
+  `;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -152,6 +175,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
+        <script dangerouslySetInnerHTML={{ __html: earlyInstallScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-[#F4F7FC] text-[#0F2A78] selection:bg-[#0B5ED7]/15">
         <script
@@ -159,6 +183,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <PwaInstallPrompt iconVersion={iconVersion} />
       </body>
     </html>
   );
