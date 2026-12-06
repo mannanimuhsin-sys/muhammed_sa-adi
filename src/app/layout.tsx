@@ -1,18 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { cache } from "react";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
-import { getProfileIconVersion } from "@/lib/icon-version";
-import { getSiteProfile } from "@/lib/store";
 import "./globals.css";
 
-const getCachedIconVersion = cache(async (): Promise<string> => {
-  try {
-    const profile = await getSiteProfile();
-    return getProfileIconVersion(profile.official_photo_url);
-  } catch {
-    return "default";
-  }
-});
+const ICON_VERSION = "official-2";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -29,10 +19,7 @@ const siteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "https://muhammed-sa-adi.onrender.com");
 
-export async function generateMetadata(): Promise<Metadata> {
-  const iconVersion = await getCachedIconVersion();
-
-  return {
+export const metadata: Metadata = {
     metadataBase: new URL(siteUrl),
     title: {
       default: "Muhammad Sa‘adi Valanchery | Islamic Scholar & Religious Educator",
@@ -85,49 +72,47 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: {
       icon: [
         {
-          url: `/api/app-icon?size=64&v=${iconVersion}`,
+          url: `/icons/icon-64.png?v=${ICON_VERSION}`,
           sizes: "64x64",
           type: "image/png",
         },
         {
-          url: `/api/app-icon?size=192&v=${iconVersion}`,
+          url: `/icons/icon-192.png?v=${ICON_VERSION}`,
           sizes: "192x192",
           type: "image/png",
         },
         {
-          url: `/api/app-icon?size=512&v=${iconVersion}`,
+          url: `/icons/icon-512.png?v=${ICON_VERSION}`,
           sizes: "512x512",
           type: "image/png",
         },
       ],
       apple: [
         {
-          url: `/api/app-icon?size=180&v=${iconVersion}`,
+          url: `/icons/apple-touch-icon-180.png?v=${ICON_VERSION}`,
           sizes: "180x180",
           type: "image/png",
         },
         {
-          url: `/api/app-icon?size=152&v=${iconVersion}`,
+          url: `/icons/apple-touch-icon-152.png?v=${ICON_VERSION}`,
           sizes: "152x152",
           type: "image/png",
         },
         {
-          url: `/api/app-icon?size=120&v=${iconVersion}`,
+          url: `/icons/apple-touch-icon-120.png?v=${ICON_VERSION}`,
           sizes: "120x120",
           type: "image/png",
         },
       ],
-      shortcut: `/api/app-icon?size=64&v=${iconVersion}`,
+      shortcut: `/icons/icon-64.png?v=${ICON_VERSION}`,
     },
-  };
-}
+};
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const iconVersion = await getCachedIconVersion();
   const earlyInstallScript = `
     (function () {
       try {
@@ -183,7 +168,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
-        <PwaInstallPrompt iconVersion={iconVersion} />
+        <PwaInstallPrompt />
       </body>
     </html>
   );

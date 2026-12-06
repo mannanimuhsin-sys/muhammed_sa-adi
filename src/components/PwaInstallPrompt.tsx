@@ -55,11 +55,7 @@ function detectMobilePlatform(): { platform: MobilePlatform; isIosSafari: boolea
   return { platform: null, isIosSafari: false };
 }
 
-export default function PwaInstallPrompt({
-  iconVersion = "default",
-}: {
-  iconVersion?: string;
-}) {
+export default function PwaInstallPrompt() {
   const pathname = usePathname();
   const [platform, setPlatform] = useState<MobilePlatform>(null);
   const [isIosSafari, setIsIosSafari] = useState(true);
@@ -251,9 +247,9 @@ export default function PwaInstallPrompt({
 
           <div className="flex items-center gap-3.5 pr-8">
             <img
-              src={`/api/app-icon?size=120&v=${encodeURIComponent(iconVersion)}`}
+              src="/icons/icon-192.png?v=official-2"
               alt="Dars App Icon"
-              className="h-14 w-14 shrink-0 rounded-2xl border-2 border-white/80 bg-white object-cover shadow-md"
+              className="h-14 w-14 shrink-0 rounded-2xl border-2 border-white/80 bg-[#43434B] object-cover shadow-md"
             />
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-50">

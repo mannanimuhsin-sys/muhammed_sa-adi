@@ -1,13 +1,8 @@
 import type { MetadataRoute } from "next";
-import { getProfileIconVersion } from "@/lib/icon-version";
-import { getSiteProfile } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+const ICON_VERSION = "official-2";
 
-export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const profile = await getSiteProfile();
-  const v = getProfileIconVersion(profile.official_photo_url);
-
+export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Muhammad Sa‘adi Valanchery — Official Portfolio",
     short_name: "Muhammad Sa‘adi",
@@ -19,19 +14,19 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: "#0B5ED7",
     icons: [
       {
-        src: `/api/app-icon?size=192&v=${v}`,
+        src: `/icons/icon-192.png?v=${ICON_VERSION}`,
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: `/api/app-icon?size=512&v=${v}`,
+        src: `/icons/icon-512.png?v=${ICON_VERSION}`,
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: `/api/app-icon?size=512&v=${v}`,
+        src: `/icons/icon-512-maskable.png?v=${ICON_VERSION}`,
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
