@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { getProfileIconVersion } from "@/lib/icon-version";
+import { getSiteProfile } from "@/lib/store";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -16,57 +18,104 @@ const siteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "https://muhammed-sa-adi.onrender.com");
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Muhammad Sa‘adi Valanchery | Islamic Scholar & Religious Educator",
-    template: "%s | Muhammad Sa‘adi Valanchery",
-  },
-  description:
-    "Official portfolio website of Usthad Muhammad Sa‘adi Valanchery (മുഹമ്മദ് സഅദി വളാഞ്ചേരി), Islamic Scholar, Religious Educator, and Vice President of Kasaragod District Jamiyyathul Mudarriseen.",
-  keywords: [
-    "Muhammad Saadi Valanchery",
-    "Usthad Muhammad Saadi",
-    "Muhammad Saadi Biography",
-    "Muhammad Saadi Islamic Classes",
-    "Muhammad Saadi Dars",
-    "Muhammad Saadi Lectures",
-    "മുഹമ്മദ് സഅദി വളാഞ്ചേരി",
-    "Hifzul Quran College",
-    "Kasaragod District Jamiyyathul Mudarriseen",
-  ],
-  authors: [{ name: "Muhammad Sa‘adi Valanchery" }],
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    alternateLocale: ["ml_IN"],
-    siteName: "Muhammad Sa‘adi Valanchery",
-    title: "Muhammad Sa‘adi Valanchery | Official Portfolio",
+export async function generateMetadata(): Promise<Metadata> {
+  let iconVersion = "default";
+  try {
+    const profile = await getSiteProfile();
+    iconVersion = getProfileIconVersion(profile.official_photo_url);
+  } catch {
+    iconVersion = "default";
+  }
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: "Muhammad Sa‘adi Valanchery | Islamic Scholar & Religious Educator",
+      template: "%s | Muhammad Sa‘adi Valanchery",
+    },
     description:
-      "Official digital identity, biography, photo gallery, Dars, Hifzul Quran College profile, and Islamic classes of Usthad Muhammad Sa‘adi Valanchery.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+      "Official portfolio website of Usthad Muhammad Sa‘adi Valanchery (മുഹമ്മദ് സഅദി വളാഞ്ചേരി), Islamic Scholar, Religious Educator, and Vice President of Kasaragod District Jamiyyathul Mudarriseen.",
+    keywords: [
+      "Muhammad Saadi Valanchery",
+      "Usthad Muhammad Saadi",
+      "Muhammad Saadi Biography",
+      "Muhammad Saadi Islamic Classes",
+      "Muhammad Saadi Dars",
+      "Muhammad Saadi Lectures",
+      "മുഹമ്മദ് സഅദി വളാഞ്ചേരി",
+      "Hifzul Quran College",
+      "Kasaragod District Jamiyyathul Mudarriseen",
+    ],
+    authors: [{ name: "Muhammad Sa‘adi Valanchery" }],
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      alternateLocale: ["ml_IN"],
+      siteName: "Muhammad Sa‘adi Valanchery",
+      title: "Muhammad Sa‘adi Valanchery | Official Portfolio",
+      description:
+        "Official digital identity, biography, photo gallery, Dars, Hifzul Quran College profile, and Islamic classes of Usthad Muhammad Sa‘adi Valanchery.",
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  alternates: {
-    canonical: "/",
-  },
-  verification: {
-    google: "gfKebnMPZJnoBgT_-MLy9nKAlJ7eN-n50stPll7CRaE",
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Muhammad Sa‘adi",
-  },
-};
+    alternates: {
+      canonical: "/",
+    },
+    verification: {
+      google: "gfKebnMPZJnoBgT_-MLy9nKAlJ7eN-n50stPll7CRaE",
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: "Muhammad Sa‘adi",
+    },
+    icons: {
+      icon: [
+        {
+          url: `/api/app-icon?size=64&v=${iconVersion}`,
+          sizes: "64x64",
+          type: "image/png",
+        },
+        {
+          url: `/api/app-icon?size=192&v=${iconVersion}`,
+          sizes: "192x192",
+          type: "image/png",
+        },
+        {
+          url: `/api/app-icon?size=512&v=${iconVersion}`,
+          sizes: "512x512",
+          type: "image/png",
+        },
+      ],
+      apple: [
+        {
+          url: `/api/app-icon?size=180&v=${iconVersion}`,
+          sizes: "180x180",
+          type: "image/png",
+        },
+        {
+          url: `/api/app-icon?size=152&v=${iconVersion}`,
+          sizes: "152x152",
+          type: "image/png",
+        },
+        {
+          url: `/api/app-icon?size=120&v=${iconVersion}`,
+          sizes: "120x120",
+          type: "image/png",
+        },
+      ],
+      shortcut: `/api/app-icon?size=64&v=${iconVersion}`,
+    },
+  };
+}
 
 export default function RootLayout({
   children,
