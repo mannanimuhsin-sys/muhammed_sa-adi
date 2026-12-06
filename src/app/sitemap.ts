@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     process.env.SITE_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://muhammed-sa-adi.onrender.com");
+      : "https://muhammed-sa-adi-lqpc.vercel.app");
   const now = new Date();
 
   return [

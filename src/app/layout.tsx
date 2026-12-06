@@ -17,18 +17,20 @@ const siteUrl =
   process.env.SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "https://muhammed-sa-adi.onrender.com");
+    : "https://muhammed-sa-adi-lqpc.vercel.app");
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl),
     title: {
-      default: "Muhammad Sa‘adi Valanchery | Islamic Scholar & Religious Educator",
-      template: "%s | Muhammad Sa‘adi Valanchery",
+      default: "Muhammad Saadi Valanchery | Usthad Muhammad Sa‘adi Official Website",
+      template: "%s | Muhammad Saadi Valanchery",
     },
     description:
-      "Official portfolio website of Usthad Muhammad Sa‘adi Valanchery (മുഹമ്മദ് സഅദി വളാഞ്ചേരി), Islamic Scholar, Religious Educator, and Vice President of Kasaragod District Jamiyyathul Mudarriseen.",
+      "Official website and Dars app of Usthad Muhammad Saadi Valanchery (Muhammad Sa‘adi Valanchery / മുഹമ്മദ് സഅദി വളാഞ്ചേരി), Islamic Scholar, Religious Educator, and Vice President of Kasaragod District Jamiyyathul Mudarriseen.",
     keywords: [
       "Muhammad Saadi Valanchery",
+      "Muhammad Sa'adi Valanchery",
+      "Usthad Muhammad Saadi Valanchery",
       "Usthad Muhammad Saadi",
       "Muhammad Saadi Biography",
       "Muhammad Saadi Islamic Classes",
@@ -38,15 +40,15 @@ export const metadata: Metadata = {
       "Hifzul Quran College",
       "Kasaragod District Jamiyyathul Mudarriseen",
     ],
-    authors: [{ name: "Muhammad Sa‘adi Valanchery" }],
+    authors: [{ name: "Muhammad Saadi Valanchery" }],
     openGraph: {
       type: "website",
       locale: "en_IN",
       alternateLocale: ["ml_IN"],
-      siteName: "Muhammad Sa‘adi Valanchery",
-      title: "Muhammad Sa‘adi Valanchery | Official Portfolio",
+      siteName: "Muhammad Saadi Valanchery",
+      title: "Muhammad Saadi Valanchery | Official Website",
       description:
-        "Official digital identity, biography, photo gallery, Dars, Hifzul Quran College profile, and Islamic classes of Usthad Muhammad Sa‘adi Valanchery.",
+        "Official digital identity, biography, photo gallery, Dars, Hifzul Quran College profile, and Islamic classes of Usthad Muhammad Saadi Valanchery.",
     },
     robots: {
       index: true,
@@ -132,19 +134,35 @@ export default function RootLayout({
   `;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Muhammad Sa‘adi Valanchery",
-    alternateName: [
-      "മുഹമ്മദ് സഅദി വളാഞ്ചേരി",
-      "Usthad Muhammad Saadi",
-      "Muhammad Saadi Valanchery",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "Muhammad Saadi Valanchery",
+        alternateName: [
+          "Muhammad Sa‘adi Valanchery",
+          "Usthad Muhammad Saadi Valanchery",
+          "മുഹമ്മദ് സഅദി വളാഞ്ചേരി",
+        ],
+        url: siteUrl,
+      },
+      {
+        "@type": "Person",
+        name: "Muhammad Saadi Valanchery",
+        alternateName: [
+          "Muhammad Sa‘adi Valanchery",
+          "മുഹമ്മദ് സഅദി വളാഞ്ചേരി",
+          "Usthad Muhammad Saadi Valanchery",
+          "Usthad Muhammad Saadi",
+        ],
+        jobTitle: "Islamic Scholar and Religious Educator",
+        affiliation: {
+          "@type": "Organization",
+          name: "Kasaragod District Jamiyyathul Mudarriseen",
+        },
+        image: `${siteUrl}/icons/icon-512.png?v=${ICON_VERSION}`,
+        url: siteUrl,
+      },
     ],
-    jobTitle: "Islamic Scholar and Religious Educator",
-    affiliation: {
-      "@type": "Organization",
-      name: "Kasaragod District Jamiyyathul Mudarriseen",
-    },
-    url: siteUrl,
   };
 
   return (
