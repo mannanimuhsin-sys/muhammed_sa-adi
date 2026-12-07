@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import "./globals.css";
 
-const ICON_VERSION = "official-2";
+const ICON_VERSION = "official-3";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -74,8 +74,18 @@ export const metadata: Metadata = {
     icons: {
       icon: [
         {
-          url: `/icons/icon-64.png?v=${ICON_VERSION}`,
-          sizes: "64x64",
+          url: `/icons/icon-48.png?v=${ICON_VERSION}`,
+          sizes: "48x48",
+          type: "image/png",
+        },
+        {
+          url: `/icons/icon-96.png?v=${ICON_VERSION}`,
+          sizes: "96x96",
+          type: "image/png",
+        },
+        {
+          url: `/icons/icon-144.png?v=${ICON_VERSION}`,
+          sizes: "144x144",
           type: "image/png",
         },
         {
@@ -106,7 +116,7 @@ export const metadata: Metadata = {
           type: "image/png",
         },
       ],
-      shortcut: `/icons/icon-64.png?v=${ICON_VERSION}`,
+      shortcut: `/favicon.ico?v=${ICON_VERSION}`,
     },
 };
 
