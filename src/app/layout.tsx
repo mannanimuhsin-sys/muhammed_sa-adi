@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import "./globals.css";
 
-const ICON_VERSION = "official-3";
+const ICON_VERSION = "official-4";
 
 export const viewport: Viewport = {
   width: "device-width",

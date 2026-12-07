@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const ICON_VERSION = "official-2";
+const ICON_VERSION = "official-4";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
