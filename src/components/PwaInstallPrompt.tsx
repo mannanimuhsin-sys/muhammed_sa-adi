@@ -70,6 +70,15 @@ export default function PwaInstallPrompt() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .then((registration) => registration.update().catch(() => {}))
+        .catch(() => {
+          // Ignore registration errors in restricted WebViews
+        });
+    }
+
     const syncEarlyPrompt = () => {
       if (window.__deferredInstallPrompt) {
         setDeferredPrompt(window.__deferredInstallPrompt);

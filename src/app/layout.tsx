@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
+import StartupSplash from "@/components/StartupSplash";
 import "./globals.css";
 
 const ICON_VERSION = "official-4";
@@ -142,30 +143,6 @@ export default function RootLayout({
       } catch (err) {}
     })();
   `;
-  const startupSplashScript = `
-    (function () {
-      var startedAt = Date.now();
-      function hideStartupSplash() {
-        var splash = document.getElementById("app-startup-splash");
-        if (!splash) return;
-        var remaining = Math.max(0, 850 - (Date.now() - startedAt));
-        window.setTimeout(function () {
-          splash.classList.add("app-startup-splash--hidden");
-          window.setTimeout(function () {
-            if (splash.parentNode) splash.parentNode.removeChild(splash);
-          }, 300);
-        }, remaining);
-      }
-      // Always provide a fallback so a delayed resource cannot leave the
-      // startup layer above the app and block navigation taps.
-      window.setTimeout(hideStartupSplash, 2500);
-      if (document.readyState === "complete") {
-        hideStartupSplash();
-      } else {
-        window.addEventListener("load", hideStartupSplash, { once: true });
-      }
-    })();
-  `;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -213,17 +190,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: earlyInstallScript }} />
-        <script dangerouslySetInnerHTML={{ __html: startupSplashScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-[#F4F7FC] text-[#0F2A78] selection:bg-[#0B5ED7]/15">
-        <div id="app-startup-splash" className="app-startup-splash" aria-label="Loading app">
-          <img
-            src={`/icons/icon-512.png?v=${ICON_VERSION}`}
-            alt="Muhammad Sa‘adi Valanchery app logo"
-            className="app-startup-splash__logo"
-            fetchPriority="high"
-          />
-        </div>
+        <StartupSplash logoSrc={`/icons/icon-512.png?v=${ICON_VERSION}`} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

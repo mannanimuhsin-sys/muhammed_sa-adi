@@ -222,15 +222,19 @@ const DEFAULT_PROFILE: SiteProfileRow = {
 
 export async function getSiteProfile(): Promise<SiteProfileRow> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    const { data, error } = await sb
-      .from("site_profile")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle();
-    if (!error && data) return data as SiteProfileRow;
-    if (!error && !data) {
-      await sb.from("site_profile").upsert({ id: 1, ...DEFAULT_PROFILE });
+    try {
+      const sb = getSupabaseAdmin();
+      const { data, error } = await sb
+        .from("site_profile")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+      if (!error && data) return data as SiteProfileRow;
+      if (!error && !data) {
+        await sb.from("site_profile").upsert({ id: 1, ...DEFAULT_PROFILE });
+      }
+    } catch {
+      // Fall back safely on transient DB error
     }
     return DEFAULT_PROFILE;
   }
@@ -303,13 +307,17 @@ const DEFAULT_BIO: BiographyRow = {
 
 export async function getBiography(): Promise<BiographyRow> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    const { data, error } = await sb
-      .from("biography")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle();
-    if (!error && data) return data as BiographyRow;
+    try {
+      const sb = getSupabaseAdmin();
+      const { data, error } = await sb
+        .from("biography")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+      if (!error && data) return data as BiographyRow;
+    } catch {
+      // Fall back safely on transient DB error
+    }
     return DEFAULT_BIO;
   }
 
@@ -384,14 +392,18 @@ export async function saveBiography(
 /* -------------------------------------------------------------------------- */
 export async function listAlbums(): Promise<AlbumRow[]> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    const { data, error } = await sb
-      .from("gallery_albums")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false });
-    if (error || !data) return [];
-    return data as AlbumRow[];
+    try {
+      const sb = getSupabaseAdmin();
+      const { data, error } = await sb
+        .from("gallery_albums")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
+      if (error || !data) return [];
+      return data as AlbumRow[];
+    } catch {
+      return [];
+    }
   }
 
   const db = getDb();
@@ -442,32 +454,36 @@ export async function deleteAlbum(id: number): Promise<void> {
 
 export async function listPhotos(includeUnpublished: boolean): Promise<PhotoRow[]> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    let q = sb
-      .from("gallery_photos")
-      .select("*, gallery_albums(title)")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false });
-    if (!includeUnpublished) {
-      q = q.eq("is_published", 1);
+    try {
+      const sb = getSupabaseAdmin();
+      let q = sb
+        .from("gallery_photos")
+        .select("*, gallery_albums(title)")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
+      if (!includeUnpublished) {
+        q = q.eq("is_published", 1);
+      }
+      const { data, error } = await q;
+      if (error || !data) return [];
+      return (data as Array<Record<string, unknown>>).map((row) => {
+        const alb = row.gallery_albums as { title?: string } | null;
+        return {
+          id: Number(row.id),
+          title: String(row.title ?? ""),
+          description: String(row.description ?? ""),
+          category: String(row.category ?? ""),
+          album_id: row.album_id ? Number(row.album_id) : null,
+          album_title: alb?.title ?? null,
+          image_url: String(row.image_url ?? ""),
+          allow_download: Number(row.allow_download ?? 1),
+          is_published: Number(row.is_published ?? 1),
+          created_at: String(row.created_at ?? ""),
+        };
+      });
+    } catch {
+      return [];
     }
-    const { data, error } = await q;
-    if (error || !data) return [];
-    return (data as Array<Record<string, unknown>>).map((row) => {
-      const alb = row.gallery_albums as { title?: string } | null;
-      return {
-        id: Number(row.id),
-        title: String(row.title ?? ""),
-        description: String(row.description ?? ""),
-        category: String(row.category ?? ""),
-        album_id: row.album_id ? Number(row.album_id) : null,
-        album_title: alb?.title ?? null,
-        image_url: String(row.image_url ?? ""),
-        allow_download: Number(row.allow_download ?? 1),
-        is_published: Number(row.is_published ?? 1),
-        created_at: String(row.created_at ?? ""),
-      };
-    });
   }
 
   const db = getDb();
@@ -625,17 +641,21 @@ export async function listVideos(
   includeUnpublished: boolean
 ): Promise<VideoRow[]> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    let q = sb
-      .from("videos")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false });
-    if (section) q = q.eq("section", section);
-    if (!includeUnpublished) q = q.eq("is_published", 1);
-    const { data, error } = await q;
-    if (error || !data) return [];
-    return data as VideoRow[];
+    try {
+      const sb = getSupabaseAdmin();
+      let q = sb
+        .from("videos")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
+      if (section) q = q.eq("section", section);
+      if (!includeUnpublished) q = q.eq("is_published", 1);
+      const { data, error } = await q;
+      if (error || !data) return [];
+      return data as VideoRow[];
+    } catch {
+      return [];
+    }
   }
 
   const db = getDb();
@@ -779,24 +799,28 @@ const DEFAULT_COLLEGE: CollegeInfoRow = {
 
 export async function getCollegeInfo(): Promise<CollegeInfoRow> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    const { data, error } = await sb
-      .from("college_info")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle();
-    if (!error && data) {
-      const row = data as Partial<CollegeInfoRow>;
-      return {
-        ...DEFAULT_COLLEGE,
-        ...row,
-        college_name: row.college_name?.trim() ? row.college_name : DEFAULT_COLLEGE.college_name,
-        location: row.location?.trim() ? row.location : DEFAULT_COLLEGE.location,
-        introduction: row.introduction?.trim() ? row.introduction : DEFAULT_COLLEGE.introduction,
-        educational_activities: row.educational_activities?.trim() ? row.educational_activities : DEFAULT_COLLEGE.educational_activities,
-        contact_info: row.contact_info?.trim() ? row.contact_info : DEFAULT_COLLEGE.contact_info,
-        contact_phone: row.contact_phone?.trim() ? row.contact_phone : DEFAULT_COLLEGE.contact_phone,
-      };
+    try {
+      const sb = getSupabaseAdmin();
+      const { data, error } = await sb
+        .from("college_info")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+      if (!error && data) {
+        const row = data as Partial<CollegeInfoRow>;
+        return {
+          ...DEFAULT_COLLEGE,
+          ...row,
+          college_name: row.college_name?.trim() ? row.college_name : DEFAULT_COLLEGE.college_name,
+          location: row.location?.trim() ? row.location : DEFAULT_COLLEGE.location,
+          introduction: row.introduction?.trim() ? row.introduction : DEFAULT_COLLEGE.introduction,
+          educational_activities: row.educational_activities?.trim() ? row.educational_activities : DEFAULT_COLLEGE.educational_activities,
+          contact_info: row.contact_info?.trim() ? row.contact_info : DEFAULT_COLLEGE.contact_info,
+          contact_phone: row.contact_phone?.trim() ? row.contact_phone : DEFAULT_COLLEGE.contact_phone,
+        };
+      }
+    } catch {
+      // Fall back safely on transient DB error
     }
     return DEFAULT_COLLEGE;
   }
@@ -920,14 +944,18 @@ function mergeDarsDefaults(row?: Partial<DarsInfoRow> | null): DarsInfoRow {
 
 export async function getDarsInfo(): Promise<DarsInfoRow> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    const { data, error } = await sb
-      .from("dars_info")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle();
-    if (!error && data) {
-      return mergeDarsDefaults(data as Partial<DarsInfoRow>);
+    try {
+      const sb = getSupabaseAdmin();
+      const { data, error } = await sb
+        .from("dars_info")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+      if (!error && data) {
+        return mergeDarsDefaults(data as Partial<DarsInfoRow>);
+      }
+    } catch {
+      // Fall back safely on transient DB error
     }
     return DEFAULT_DARS;
   }
@@ -990,16 +1018,20 @@ export async function listCollegePhotos(
   includeUnpublished: boolean
 ): Promise<CollegePhotoRow[]> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    let q = sb
-      .from("college_photos")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false });
-    if (!includeUnpublished) q = q.eq("is_published", 1);
-    const { data, error } = await q;
-    if (error || !data) return [];
-    return data as CollegePhotoRow[];
+    try {
+      const sb = getSupabaseAdmin();
+      let q = sb
+        .from("college_photos")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
+      if (!includeUnpublished) q = q.eq("is_published", 1);
+      const { data, error } = await q;
+      if (error || !data) return [];
+      return data as CollegePhotoRow[];
+    } catch {
+      return [];
+    }
   }
 
   const db = getDb();
@@ -1059,15 +1091,19 @@ export async function listInstitutions(
   includeUnpublished: boolean
 ): Promise<InstitutionRow[]> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    let q = sb
-      .from("institutional_info")
-      .select("*")
-      .order("id", { ascending: false });
-    if (!includeUnpublished) q = q.eq("is_published", 1);
-    const { data, error } = await q;
-    if (error || !data) return [];
-    return data as InstitutionRow[];
+    try {
+      const sb = getSupabaseAdmin();
+      let q = sb
+        .from("institutional_info")
+        .select("*")
+        .order("id", { ascending: false });
+      if (!includeUnpublished) q = q.eq("is_published", 1);
+      const { data, error } = await q;
+      if (error || !data) return [];
+      return data as InstitutionRow[];
+    } catch {
+      return [];
+    }
   }
 
   const db = getDb();
@@ -1175,16 +1211,20 @@ export async function listArticles(
   includeUnpublished: boolean
 ): Promise<ArticleRow[]> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    let q = sb
-      .from("articles")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false });
-    if (!includeUnpublished) q = q.eq("is_published", 1);
-    const { data, error } = await q;
-    if (error || !data) return [];
-    return data as ArticleRow[];
+    try {
+      const sb = getSupabaseAdmin();
+      let q = sb
+        .from("articles")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
+      if (!includeUnpublished) q = q.eq("is_published", 1);
+      const { data, error } = await q;
+      if (error || !data) return [];
+      return data as ArticleRow[];
+    } catch {
+      return [];
+    }
   }
 
   const db = getDb();
@@ -1295,16 +1335,20 @@ export async function listSocialLinks(
   includeUnpublished: boolean
 ): Promise<SocialLinkRow[]> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    let q = sb
-      .from("social_links")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true });
-    if (!includeUnpublished) q = q.eq("is_published", 1);
-    const { data, error } = await q;
-    if (error || !data) return [];
-    return data as SocialLinkRow[];
+    try {
+      const sb = getSupabaseAdmin();
+      let q = sb
+        .from("social_links")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true });
+      if (!includeUnpublished) q = q.eq("is_published", 1);
+      const { data, error } = await q;
+      if (error || !data) return [];
+      return data as SocialLinkRow[];
+    } catch {
+      return [];
+    }
   }
 
   const db = getDb();
@@ -1408,16 +1452,20 @@ export async function listAdvertisements(
   includeInactive: boolean
 ): Promise<AdvertisementRow[]> {
   if (hasSupabase()) {
-    const sb = getSupabaseAdmin();
-    let q = sb
-      .from("advertisements")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true });
-    if (!includeInactive) q = q.eq("is_active", 1);
-    const { data, error } = await q;
-    if (error || !data) return [];
-    return data as AdvertisementRow[];
+    try {
+      const sb = getSupabaseAdmin();
+      let q = sb
+        .from("advertisements")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true });
+      if (!includeInactive) q = q.eq("is_active", 1);
+      const { data, error } = await q;
+      if (error || !data) return [];
+      return data as AdvertisementRow[];
+    } catch {
+      return [];
+    }
   }
 
   const db = getDb();
