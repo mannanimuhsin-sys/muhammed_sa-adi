@@ -764,17 +764,17 @@ export async function deleteVideo(id: number): Promise<void> {
 /* Hifzul Quran College                                                       */
 /* -------------------------------------------------------------------------- */
 const DEFAULT_COLLEGE: CollegeInfoRow = {
-  college_name: "Hifzul Quran College (ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്)",
-  location: "",
-  introduction: "",
+  college_name: "അൽ നൂർ ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്",
+  location: "നെല്ലിക്കുന്ന്, കാസർകോട്",
+  introduction: "ശൈഖുനാ ഉസ്താദ് മുഹമ്മദ് സഅദി വളാഞ്ചേരിയുടെ നേതൃത്വത്തിൽ.",
   history: "",
   objectives: "",
-  educational_activities: "",
+  educational_activities: "പ്രഗൽഭരായ ഹാഫിളീങ്ങളുടെ ശിക്ഷണത്തിൽ മൂന്ന് വർഷത്തെ ഹിഫ്‌ള് പഠനം.\nഎ.സി. ബെഡ്‌റൂം സൗകര്യം.\nതജ്‌വീദ് പഠനങ്ങൾ.\nഖുർആൻ പാരായണ പരിശീലനത്തിനായി ഡിജിറ്റൽ സംവിധാനങ്ങൾ.\nഹിഫ്‌ള് പഠനം പൂർത്തിയായവർക്ക് ദർസ് പഠനത്തോടൊപ്പം ദൗറ സൗകര്യം.\nഅറബിക്, ഇംഗ്ലീഷ് ഭാഷകളിൽ പരിജ്ഞാനം നൽകുന്നു.\nപ്രസംഗം, കലാ-സാഹിത്യ മേഖലകളിൽ പരിശീലനം.\nവിശാലമായ ലൈബ്രറി, കമ്പ്യൂട്ടർ പഠന സൗകര്യങ്ങൾ.\nഎല്ലാ ക്ലാസുകളിലും സ്കൂൾ വിഷയങ്ങളിൽ പ്രത്യേക പഠന സൗകര്യം.",
   academic_programmes: "",
-  contact_info: "",
+  contact_info: "{\"email\":\"irshadutwalaba@gmail.com\",\"secondary_phone\":\"9633001713\",\"organization_name\":\"IRSHADU TWALABA SAHITHYA SAMAJAM\"}",
   contact_name: "",
   contact_role: "",
-  contact_phone: "",
+  contact_phone: "9562689050",
 };
 
 export async function getCollegeInfo(): Promise<CollegeInfoRow> {
@@ -786,18 +786,34 @@ export async function getCollegeInfo(): Promise<CollegeInfoRow> {
       .eq("id", 1)
       .maybeSingle();
     if (!error && data) {
+      const row = data as Partial<CollegeInfoRow>;
       return {
         ...DEFAULT_COLLEGE,
-        ...(data as Partial<CollegeInfoRow>),
+        ...row,
+        college_name: row.college_name?.trim() ? row.college_name : DEFAULT_COLLEGE.college_name,
+        location: row.location?.trim() ? row.location : DEFAULT_COLLEGE.location,
+        introduction: row.introduction?.trim() ? row.introduction : DEFAULT_COLLEGE.introduction,
+        educational_activities: row.educational_activities?.trim() ? row.educational_activities : DEFAULT_COLLEGE.educational_activities,
+        contact_info: row.contact_info?.trim() ? row.contact_info : DEFAULT_COLLEGE.contact_info,
+        contact_phone: row.contact_phone?.trim() ? row.contact_phone : DEFAULT_COLLEGE.contact_phone,
       };
     }
     return DEFAULT_COLLEGE;
   }
   const db = getDb();
   const row = db.prepare("SELECT * FROM college_info WHERE id = 1").get();
-  return row
-    ? { ...DEFAULT_COLLEGE, ...(row as unknown as Partial<CollegeInfoRow>) }
-    : DEFAULT_COLLEGE;
+  if (!row) return DEFAULT_COLLEGE;
+  const saved = row as unknown as Partial<CollegeInfoRow>;
+  return {
+    ...DEFAULT_COLLEGE,
+    ...saved,
+    college_name: saved.college_name?.trim() ? saved.college_name : DEFAULT_COLLEGE.college_name,
+    location: saved.location?.trim() ? saved.location : DEFAULT_COLLEGE.location,
+    introduction: saved.introduction?.trim() ? saved.introduction : DEFAULT_COLLEGE.introduction,
+    educational_activities: saved.educational_activities?.trim() ? saved.educational_activities : DEFAULT_COLLEGE.educational_activities,
+    contact_info: saved.contact_info?.trim() ? saved.contact_info : DEFAULT_COLLEGE.contact_info,
+    contact_phone: saved.contact_phone?.trim() ? saved.contact_phone : DEFAULT_COLLEGE.contact_phone,
+  };
 }
 
 export async function saveCollegeInfo(
