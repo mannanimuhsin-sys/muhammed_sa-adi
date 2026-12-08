@@ -71,69 +71,38 @@ export default function PwaInstallPrompt() {
     if (typeof window === "undefined") return;
 
     if ("serviceWorker" in navigator) {
-      const SW_BUILD = "2026-12-08-cache-refresh-2";
-      let hadController = Boolean(navigator.serviceWorker.controller);
-      const reloadKey = `usthad_sw_reloaded_${SW_BUILD}`;
+      // Temporarily disable the service worker to isolate iOS navigation failures.
+      // Remove registrations and old CacheStorage entries once, then reload once
+      // so the current page is no longer controlled by a stale worker.
+      const cleanupKey = "usthad_sw_cleanup_once_v1";
+      let shouldReload = false;
 
-      const refreshWorker = async () => {
+      try {
+        if (sessionStorage.getItem(cleanupKey) !== "1") {
+          sessionStorage.setItem(cleanupKey, "1");
+          shouldReload = true;
+        }
+      } catch {
+        // Continue cleanup even when session storage is unavailable.
+      }
+
+      void (async () => {
         try {
-          const registration = await navigator.serviceWorker.register(
-            `/sw.js?v=${SW_BUILD}`,
-            { scope: "/", updateViaCache: "none" }
-          );
-          await registration.update();
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((registration) => registration.unregister()));
 
-          if (registration.waiting) {
-            registration.waiting.postMessage("SKIP_WAITING");
+          if ("caches" in window) {
+            const cacheNames = await caches.keys();
+            await Promise.all(cacheNames.map((name) => caches.delete(name)));
           }
-
-          registration.addEventListener("updatefound", () => {
-            const installing = registration.installing;
-            if (!installing) return;
-            installing.addEventListener("statechange", () => {
-              if (installing.state === "installed" && navigator.serviceWorker.controller) {
-                installing.postMessage("SKIP_WAITING");
-              }
-            });
-          });
         } catch {
-          // Keep the website usable if service-worker updates are unavailable.
-        }
-      };
-
-      void refreshWorker();
-
-      const refreshOnReturn = () => {
-        if (navigator.onLine) void refreshWorker();
-      };
-      window.addEventListener("pageshow", refreshOnReturn);
-      window.addEventListener("focus", refreshOnReturn);
-      window.addEventListener("online", refreshOnReturn);
-      const updateTimer = window.setInterval(refreshOnReturn, 30 * 60 * 1000);
-
-      const handleControllerChange = () => {
-        if (!hadController) {
-          hadController = true;
-          return;
-        }
-        try {
-          if (sessionStorage.getItem(reloadKey) !== "1") {
-            sessionStorage.setItem(reloadKey, "1");
+          // The site remains usable if browser cleanup APIs are restricted.
+        } finally {
+          if (shouldReload) {
             window.location.reload();
           }
-        } catch {
-          window.location.reload();
         }
-      };
-      navigator.serviceWorker.addEventListener("controllerchange", handleControllerChange);
-
-      window.addEventListener("pagehide", () => {
-        window.clearInterval(updateTimer);
-        window.removeEventListener("pageshow", refreshOnReturn);
-        window.removeEventListener("focus", refreshOnReturn);
-        window.removeEventListener("online", refreshOnReturn);
-        navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
-      }, { once: true });
+      })();
     }
 
     const syncEarlyPrompt = () => {
