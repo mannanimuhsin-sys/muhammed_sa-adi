@@ -77,7 +77,7 @@ export default function SiteHeader({
               OFFICIAL SCHOLAR PROFILE
             </p>
           </div>
-        </Link>
+        </a>
 
         {/* Desktop Quick Navigation Buttons */}
         <nav
@@ -91,7 +91,7 @@ export default function SiteHeader({
                 ? pathname === "/"
                 : pathname.startsWith(item.href);
             return (
-              <Link
+              <a
                 key={item.href}
                 href={item.href}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition active:scale-95 ${
@@ -135,7 +135,7 @@ export default function SiteHeader({
                   ? pathname === "/"
                   : pathname.startsWith(item.href);
               return (
-                <Link
+                <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
