@@ -12,6 +12,12 @@ interface CollegePhoto {
   image_url: string;
 }
 
+interface CollegeContactDetails {
+  email?: string;
+  secondary_phone?: string;
+  organization_name?: string;
+}
+
 export default function CollegeManagerPanel({
   onToast,
 }: {
@@ -20,44 +26,52 @@ export default function CollegeManagerPanel({
   const [collegeName, setCollegeName] = useState("");
   const [location, setLocation] = useState("");
   const [introduction, setIntroduction] = useState("");
-  const [history, setHistory] = useState("");
-  const [objectives, setObjectives] = useState("");
-  const [educationalActivities, setEducationalActivities] = useState("");
-  const [academicProgrammes, setAcademicProgrammes] = useState("");
-  const [contactInfo, setContactInfo] = useState("");
+  const [features, setFeatures] = useState("");
+  const [organizationName, setOrganizationName] = useState("");
+  const [email, setEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [secondaryPhone, setSecondaryPhone] = useState("");
   const [contactName, setContactName] = useState("");
   const [contactRole, setContactRole] = useState("");
-  const [contactPhone, setContactPhone] = useState("");
   const [photos, setPhotos] = useState<CollegePhoto[]>([]);
-
   const [photoTitle, setPhotoTitle] = useState("");
   const [photoDesc, setPhotoDesc] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
 
   async function loadCollege() {
-    const res = await fetch("/api/college?all=1");
-    const data = (await res.json()) as {
-      info?: Record<string, string>;
-      photos?: CollegePhoto[];
-    };
-    if (data.info) {
-      setCollegeName(data.info.college_name || "");
-      setLocation(data.info.location || "");
-      setIntroduction(data.info.introduction || "");
-      setHistory(data.info.history || "");
-      setObjectives(data.info.objectives || "");
-      setEducationalActivities(data.info.educational_activities || "");
-      setAcademicProgrammes(data.info.academic_programmes || "");
-      setContactInfo(data.info.contact_info || "");
-      setContactName(data.info.contact_name || "");
-      setContactRole(data.info.contact_role || "");
-      setContactPhone(data.info.contact_phone || "");
+    try {
+      const res = await fetch("/api/college?all=1");
+      const data = (await res.json()) as {
+        info?: Record<string, string>;
+        photos?: CollegePhoto[];
+      };
+      if (data.info) {
+        setCollegeName(data.info.college_name || "");
+        setLocation(data.info.location || "");
+        setIntroduction(data.info.introduction || "");
+        setFeatures(data.info.educational_activities || "");
+        setContactPhone(data.info.contact_phone || "");
+        setContactName(data.info.contact_name || "");
+        setContactRole(data.info.contact_role || "");
+        let details: CollegeContactDetails = {};
+        try {
+          details = JSON.parse(data.info.contact_info || "{}") as CollegeContactDetails;
+        } catch {
+          details = { organization_name: data.info.contact_info || "" };
+        }
+        setOrganizationName(details.organization_name || "");
+        setEmail(details.email || "");
+        setSecondaryPhone(details.secondary_phone || "");
+      }
+      setPhotos(data.photos || []);
+    } catch {
+      onToast({ type: "error", text: "Failed to load college details." });
     }
-    setPhotos(data.photos || []);
   }
 
   useEffect(() => {
     loadCollege();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleSaveInfo(e: React.FormEvent) {
@@ -69,18 +83,19 @@ export default function CollegeManagerPanel({
         college_name: collegeName,
         location,
         introduction,
-        history,
-        objectives,
-        educational_activities: educationalActivities,
-        academic_programmes: academicProgrammes,
-        contact_info: contactInfo,
+        educational_activities: features,
+        contact_info: JSON.stringify({
+          organization_name: organizationName,
+          email,
+          secondary_phone: secondaryPhone,
+        }),
         contact_name: contactName,
         contact_role: contactRole,
         contact_phone: contactPhone,
       }),
     });
     if (res.ok) {
-      onToast({ type: "success", text: "Hifzul Quran College details saved." });
+      onToast({ type: "success", text: "College details saved successfully." });
     } else {
       onToast({ type: "error", text: "Failed to save college details." });
     }
@@ -89,7 +104,7 @@ export default function CollegeManagerPanel({
   async function handleAddPhoto(e: React.FormEvent) {
     e.preventDefault();
     if (!photoUrl) {
-      onToast({ type: "error", text: "Please upload a photograph first." });
+      onToast({ type: "error", text: "Please upload a college photograph first." });
       return;
     }
     const res = await fetch("/api/college", {
@@ -119,8 +134,13 @@ export default function CollegeManagerPanel({
     if (res.ok) {
       onToast({ type: "success", text: "Photograph deleted." });
       await loadCollege();
+    } else {
+      onToast({ type: "error", text: "Failed to delete photograph." });
     }
   }
+
+  const fieldClass =
+    "w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]";
 
   return (
     <div className="space-y-8">
@@ -128,162 +148,79 @@ export default function CollegeManagerPanel({
         onSubmit={handleSaveInfo}
         className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
       >
-        <h2 className="font-display mb-5 text-xl font-bold text-[#0B1F3A]">
-          Hifzul Quran College Information
+        <h2 className="mb-5 text-xl font-bold text-[#0B1F3A]">
+          Al Noor Hifzul Quran College — Profile &amp; Contact
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-              College Name
-            </label>
-            <input
-              type="text"
-              value={collegeName}
-              onChange={(e) => setCollegeName(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-              Location
-            </label>
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
-            />
-          </div>
-          {[
-            ["Introduction (ആമുഖം)", introduction, setIntroduction],
-            ["Institutional History (ചരിത്രം)", history, setHistory],
-            ["Objectives (ലക്ഷ്യങ്ങൾ)", objectives, setObjectives],
-            [
-              "Educational Activities (വിദ്യാഭ്യാസ പ്രവർത്തനങ്ങൾ)",
-              educationalActivities,
-              setEducationalActivities,
-            ],
-            [
-              "Academic Programmes (അക്കാദമിക് പ്രോഗ്രാമുകൾ)",
-              academicProgrammes,
-              setAcademicProgrammes,
-            ],
-            ["Contact Information (ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ)", contactInfo, setContactInfo],
-          ].map(([label, val, setter]) => (
-            <div key={label as string} className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-                {label as string}
-              </label>
-              <textarea
-                rows={3}
-                value={val as string}
-                onChange={(e) =>
-                  (setter as React.Dispatch<React.SetStateAction<string>>)(
-                    e.target.value
-                  )
-                }
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
-              />
-            </div>
-          ))}
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-              Contact Person Name (പേര്)
-            </label>
-            <input
-              type="text"
-              value={contactName}
-              onChange={(e) => setContactName(e.target.value)}
-              placeholder="Enter person name"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-              Position / Role (സ്ഥാനം / പദവി)
-            </label>
-            <input
-              type="text"
-              value={contactRole}
-              onChange={(e) => setContactRole(e.target.value)}
-              placeholder="e.g., Principal / Coordinator"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
-            />
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">College Name (കോളേജിന്റെ പേര്)</label>
+            <input value={collegeName} onChange={(e) => setCollegeName(e.target.value)} className={fieldClass} />
           </div>
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">
-              Mobile Number (WhatsApp &amp; Call buttons appear automatically)
-            </label>
-            <input
-              type="tel"
-              value={contactPhone}
-              onChange={(e) => setContactPhone(e.target.value)}
-              placeholder="e.g., +91 9876543210"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#C8A253]"
-            />
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Location (സ്ഥലം)</label>
+            <input value={location} onChange={(e) => setLocation(e.target.value)} className={fieldClass} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Introduction / ആമുഖം</label>
+            <textarea rows={2} value={introduction} onChange={(e) => setIntroduction(e.target.value)} className={fieldClass} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">സവിശേഷതകൾ (ഓരോ കാര്യവും പുതിയ വരിയിൽ നൽകുക)</label>
+            <textarea rows={10} value={features} onChange={(e) => setFeatures(e.target.value)} className={fieldClass} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Organization / Samajam Name</label>
+            <input value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} className={fieldClass} />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Contact Number 1</label>
+            <input type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className={fieldClass} placeholder="9562689050" />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Contact Number 2</label>
+            <input type="tel" value={secondaryPhone} onChange={(e) => setSecondaryPhone(e.target.value)} className={fieldClass} placeholder="9633001713" />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Email Address</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} placeholder="name@example.com" />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Contact Person (Optional)</label>
+            <input value={contactName} onChange={(e) => setContactName(e.target.value)} className={fieldClass} />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#0B1F3A]">Position / Role (Optional)</label>
+            <input value={contactRole} onChange={(e) => setContactRole(e.target.value)} className={fieldClass} />
           </div>
         </div>
 
-        <button
-          type="submit"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] px-6 py-3 text-sm font-semibold text-[#D4B46A] hover:bg-[#102A43]"
-        >
+        <button type="submit" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] px-6 py-3 text-sm font-semibold text-[#D4B46A] hover:bg-[#102A43]">
           <Save className="h-4 w-4" />
           Save College Information
         </button>
       </form>
 
-      {/* College Photos */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h3 className="font-display mb-4 text-lg font-bold text-[#0B1F3A]">
-          College Photographs ({photos.length})
-        </h3>
+        <h3 className="mb-2 text-lg font-bold text-[#0B1F3A]">College / Campus Photographs ({photos.length})</h3>
+        <p className="mb-4 text-xs text-slate-500">Upload കോളേജ് കെട്ടിടം, ക്ലാസ് മുറികൾ, ലൈബ്രറി തുടങ്ങിയ സ്ഥാപനത്തിന്റെ ചിത്രങ്ങൾ. വ്യക്തികളുടെ ഫോട്ടോകൾ ആവശ്യമില്ല.</p>
         <form onSubmit={handleAddPhoto} className="mb-6 grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <ImageUploadControl
-              label="Upload College Photograph"
-              currentUrl={photoUrl}
-              onUploaded={(url) => setPhotoUrl(url)}
-              onError={(msg) => onToast({ type: "error", text: msg })}
-            />
+            <ImageUploadControl label="Upload College / Campus Photograph" currentUrl={photoUrl} onUploaded={setPhotoUrl} onError={(msg) => onToast({ type: "error", text: msg })} />
           </div>
-          <input
-            type="text"
-            required
-            value={photoTitle}
-            onChange={(e) => setPhotoTitle(e.target.value)}
-            placeholder="Photo title"
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-[#C8A253]"
-          />
-          <input
-            type="text"
-            value={photoDesc}
-            onChange={(e) => setPhotoDesc(e.target.value)}
-            placeholder="Description (optional)"
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-[#C8A253]"
-          />
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs font-semibold text-[#D4B46A] sm:w-fit"
-          >
-            <Plus className="h-4 w-4" />
-            Add College Photo
+          <input required value={photoTitle} onChange={(e) => setPhotoTitle(e.target.value)} placeholder="Photo title" className={fieldClass} />
+          <input value={photoDesc} onChange={(e) => setPhotoDesc(e.target.value)} placeholder="Description (optional)" className={fieldClass} />
+          <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs font-semibold text-[#D4B46A] sm:w-fit">
+            <Plus className="h-4 w-4" /> Add College Photo
           </button>
         </form>
-
         <div className="grid gap-4 sm:grid-cols-3">
-          {photos.map((p) => (
-            <div key={p.id} className="overflow-hidden rounded-xl border border-slate-200">
-              <img src={p.image_url} alt={p.title} className="h-36 w-full object-cover" />
+          {photos.map((photo) => (
+            <div key={photo.id} className="overflow-hidden rounded-xl border border-slate-200">
+              <img src={photo.image_url} alt={photo.title} className="h-36 w-full object-cover" />
               <div className="flex items-center justify-between p-3">
-                <span className="text-xs font-semibold text-[#0B1F3A]">{p.title}</span>
-                <button
-                  type="button"
-                  onClick={() => handleDeletePhoto(p.id)}
-                  className="text-red-600 hover:text-red-800"
-                >
+                <span className="text-xs font-semibold text-[#0B1F3A]">{photo.title}</span>
+                <button type="button" onClick={() => handleDeletePhoto(photo.id)} className="text-red-600 hover:text-red-800" aria-label="Delete photograph">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -292,12 +229,7 @@ export default function CollegeManagerPanel({
         </div>
       </div>
 
-      {/* College Videos */}
-      <VideoManagerPanel
-        section="college"
-        heading="Hifzul Quran College"
-        onToast={onToast}
-      />
+      <VideoManagerPanel section="college" heading="Hifzul Quran College" onToast={onToast} />
     </div>
   );
 }
