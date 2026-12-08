@@ -47,7 +47,7 @@ function parseContactDetails(value: string): CollegeContactDetails {
 }
 
 function phoneDigits(phone: string) {
-  return phone.replace(/\\D/g, "");
+  return phone.replace(/\D/g, "");
 }
 
 function whatsappNumber(phone: string) {
@@ -77,8 +77,8 @@ export default async function HifzulQuranCollegePage() {
   ]);
 
   const features = (info?.educational_activities || "")
-    .split(/\\r?\\n/)
-    .map((line) => line.replace(/^\\d+[\\.\\)]\\s*/, "").trim())
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\d+[\.\)]\s*/, "").trim())
     .filter(Boolean);
   const contact = parseContactDetails(info?.contact_info || "");
   const phones = [info?.contact_phone || "", contact.secondary_phone || ""].filter(
@@ -172,7 +172,7 @@ export default async function HifzulQuranCollegePage() {
                   <div key={phone} className="rounded-2xl border border-slate-100 bg-[#F4F7FC] p-4">
                     <p className="mb-3 text-base font-extrabold tracking-wide text-[#0F2A78]">{phone}</p>
                     <div className="flex flex-wrap gap-2">
-                      <a href={`tel:${phone.replace(/[^+\\d]/g, "")}`} className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white">
+                      <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white">
                         <Phone className="h-4 w-4" /> Call Now
                       </a>
                       <a href={`https://wa.me/${whatsappNumber(phone)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#16A34A] px-4 py-2.5 text-xs font-bold text-white">
