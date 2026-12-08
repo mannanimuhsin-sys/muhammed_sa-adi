@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { requireAdmin } from "@/lib/session";
 import { createAlbum, deleteAlbum, listAlbums } from "@/lib/store";
 
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
     }
 
     const album = await createAlbum(title, category, description);
+    invalidatePublicCache([CACHE_TAGS.gallery], ["/gallery"]);
     return NextResponse.json({ ok: true, album });
   } catch {
     return NextResponse.json(
@@ -52,5 +54,6 @@ export async function DELETE(request: Request) {
   }
 
   await deleteAlbum(id);
+  invalidatePublicCache([CACHE_TAGS.gallery], ["/gallery"]);
   return NextResponse.json({ ok: true });
 }

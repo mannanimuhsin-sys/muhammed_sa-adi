@@ -4,9 +4,9 @@ import { ArrowLeft, Camera } from "lucide-react";
 import GalleryClient from "@/components/GalleryClient";
 import PublicHeader from "@/components/PublicHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { listAlbums, listPhotos } from "@/lib/store";
+import { getCachedAlbums, getCachedPhotos } from "@/lib/public-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 export default async function GalleryPage() {
   const [photos, albums] = await Promise.all([
-    listPhotos(false),
-    listAlbums(),
+    getCachedPhotos(),
+    getCachedAlbums(),
   ]);
 
   return (

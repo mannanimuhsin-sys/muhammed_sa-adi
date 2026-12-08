@@ -21,9 +21,13 @@ import {
 import PublicHeader from "@/components/PublicHeader";
 import SiteFooter from "@/components/SiteFooter";
 import VideoLibraryClient from "@/components/VideoLibraryClient";
-import { getCollegeInfo, listCollegePhotos, listVideos } from "@/lib/store";
+import {
+  getCachedCollegeInfo,
+  getCachedCollegePhotos,
+  getCachedVideos,
+} from "@/lib/public-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "അൽ നൂർ ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്",
@@ -76,9 +80,9 @@ const featureIcons = [
 
 export default async function HifzulQuranCollegePage() {
   const [info, photos, videos] = await Promise.all([
-    getCollegeInfo(),
-    listCollegePhotos(false),
-    listVideos("college", false),
+    getCachedCollegeInfo(),
+    getCachedCollegePhotos(),
+    getCachedVideos("college"),
   ]);
 
   const features = (info?.educational_activities || "")
@@ -203,7 +207,7 @@ export default async function HifzulQuranCollegePage() {
                 {photos.map((photo) => (
                   <div key={photo.id} className="white-ui-card overflow-hidden rounded-3xl">
                     <div className="aspect-[4/3] overflow-hidden bg-slate-100">
-                      <img src={photo.image_url} alt={photo.title} className="h-full w-full object-cover" loading="lazy" />
+                      <img src={photo.image_url} alt={photo.title} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                     </div>
                     <div className="p-4">
                       <h3 className="text-base font-extrabold text-[#0F2A78]">{photo.title}</h3>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
 import {
   createSocialLink,
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
       is_published: body.is_published === false ? 0 : 1,
       sort_order: Number(body.sort_order ?? 0),
     });
+    invalidatePublicCache([CACHE_TAGS.socialLinks], ["/"]);
     return NextResponse.json({ ok: true, link });
   } catch {
     return NextResponse.json(
@@ -81,6 +83,7 @@ export async function PUT(request: Request) {
       is_published: body.is_published === false ? 0 : 1,
       sort_order: Number(body.sort_order ?? 0),
     });
+    invalidatePublicCache([CACHE_TAGS.socialLinks], ["/"]);
     return NextResponse.json({ ok: true, link });
   } catch {
     return NextResponse.json(
@@ -102,5 +105,6 @@ export async function DELETE(request: Request) {
   }
 
   await deleteSocialLink(id);
+  invalidatePublicCache([CACHE_TAGS.socialLinks], ["/"]);
   return NextResponse.json({ ok: true });
 }

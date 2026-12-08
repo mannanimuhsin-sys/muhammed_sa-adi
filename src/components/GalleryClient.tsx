@@ -142,6 +142,7 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
                   alt={photo.title || photo.category}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   loading="lazy"
+                  decoding="async"
                 />
                 <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/25">
                   <span className="flex h-12 w-12 scale-90 items-center justify-center rounded-full bg-[#0B5ED7] text-white opacity-0 shadow-xl transition group-hover:scale-100 group-hover:opacity-100">
@@ -264,6 +265,7 @@ export default function GalleryClient({ photos, albums }: GalleryClientProps) {
               src={activePhoto.image_url}
               alt={activePhoto.title || activePhoto.category}
               className="max-h-[75vh] max-w-full rounded-2xl object-contain shadow-2xl"
+              decoding="async"
             />
 
             {filteredPhotos.length > 1 && (

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { requireAdmin } from "@/lib/session";
 import { getDarsInfo, saveDarsInfo } from "@/lib/store";
 
@@ -15,6 +16,7 @@ export async function PUT(request: Request) {
   try {
     const body = (await request.json()) as Record<string, string>;
     const info = await saveDarsInfo(body);
+    invalidatePublicCache([CACHE_TAGS.dars], ["/dars"]);
     return NextResponse.json({ ok: true, info });
   } catch {
     return NextResponse.json(

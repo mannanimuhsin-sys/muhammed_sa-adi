@@ -60,6 +60,7 @@ export default function SiteHeader({
                   src={officialPhotoUrl}
                   alt="Muhammad Sa‘adi Valanchery"
                   className="h-full w-full object-cover"
+                  decoding="async"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-[#094DB1] text-xs font-extrabold text-white">
@@ -98,7 +99,7 @@ export default function SiteHeader({
               <Link
                 key={item.href}
                 href={item.href}
-                prefetch={false}
+                prefetch={true}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition active:scale-95 ${
                   active
                     ? "bg-white text-[#0B5ED7] shadow-sm"
@@ -143,7 +144,7 @@ export default function SiteHeader({
                 <Link
                   key={item.href}
                   href={item.href}
-                  prefetch={false}
+                  prefetch={true}
                   onClick={() => setOpen(false)}
                   className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition active:scale-[0.98] ${
                     active

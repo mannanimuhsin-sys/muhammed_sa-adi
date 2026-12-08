@@ -11,8 +11,7 @@ import {
   Send,
   User,
 } from "lucide-react";
-import { listSocialLinks } from "@/lib/store";
-import MobileBottomNav from "./MobileBottomNav";
+import { getCachedSocialLinks } from "@/lib/public-data";
 
 interface SocialLinkRow {
   id: number;
@@ -66,7 +65,7 @@ export function getSocialButtonConfig(platform: string) {
 }
 
 export default async function SiteFooter() {
-  const socialLinks = (await listSocialLinks(false)) as SocialLinkRow[];
+  const socialLinks = (await getCachedSocialLinks()) as SocialLinkRow[];
 
   const quickButtons = [
     { href: "/biography", label: "Biography", icon: User },
@@ -77,9 +76,8 @@ export default async function SiteFooter() {
   ];
 
   return (
-    <>
-      <footer className="mt-auto px-4 pb-24 pt-6 sm:px-6 md:pb-10">
-        <div className="white-ui-card mx-auto max-w-4xl rounded-3xl p-6 text-slate-700 sm:p-8">
+    <footer className="mt-auto px-4 pb-24 pt-6 sm:px-6 md:pb-10">
+      <div className="white-ui-card mx-auto max-w-4xl rounded-3xl p-6 text-slate-700 sm:p-8">
           <div className="flex flex-col items-center justify-between gap-5 border-b border-slate-100 pb-6 text-center md:flex-row md:text-left">
             <div>
               <p className="text-lg font-extrabold text-[#0F2A78]">
@@ -142,10 +140,8 @@ export default async function SiteFooter() {
             >
               Muhsin Mannani
             </Link>
-          </div>
         </div>
-      </footer>
-      <MobileBottomNav />
-    </>
+      </div>
+    </footer>
   );
 }

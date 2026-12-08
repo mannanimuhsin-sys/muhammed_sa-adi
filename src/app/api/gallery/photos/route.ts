@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
 import { createPhoto, deletePhoto, listPhotos, updatePhoto } from "@/lib/store";
 
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
       is_published: body.is_published === false ? 0 : 1,
     });
 
+    invalidatePublicCache([CACHE_TAGS.gallery], ["/gallery"]);
     return NextResponse.json({ ok: true, photo });
   } catch {
     return NextResponse.json(
@@ -85,6 +87,7 @@ export async function PUT(request: Request) {
       is_published: body.is_published === false ? 0 : 1,
     });
 
+    invalidatePublicCache([CACHE_TAGS.gallery], ["/gallery"]);
     return NextResponse.json({ ok: true, photo });
   } catch {
     return NextResponse.json(
@@ -106,5 +109,6 @@ export async function DELETE(request: Request) {
   }
 
   await deletePhoto(id);
+  invalidatePublicCache([CACHE_TAGS.gallery], ["/gallery"]);
   return NextResponse.json({ ok: true });
 }

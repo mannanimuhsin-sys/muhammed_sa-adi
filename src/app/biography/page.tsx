@@ -13,9 +13,13 @@ import {
 } from "lucide-react";
 import PublicHeader from "@/components/PublicHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { getBiography, listArticles, listInstitutions } from "@/lib/store";
+import {
+  getCachedArticles,
+  getCachedBiography,
+  getCachedInstitutions,
+} from "@/lib/public-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Biography (ജീവചരിത്രം)",
@@ -26,9 +30,9 @@ export const metadata: Metadata = {
 
 export default async function BiographyPage() {
   const [bio, institutions, articles] = await Promise.all([
-    getBiography(),
-    listInstitutions(false),
-    listArticles(false),
+    getCachedBiography(),
+    getCachedInstitutions(),
+    getCachedArticles(),
   ]);
 
   const personalFacts = [

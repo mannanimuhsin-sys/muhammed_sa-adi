@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
 import {
   createInstitution,
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
       description: (body.description ?? "").trim(),
       is_published: body.is_published === false ? 0 : 1,
     });
+    invalidatePublicCache([CACHE_TAGS.institutions], ["/", "/biography"]);
     return NextResponse.json({ ok: true, item });
   } catch {
     return NextResponse.json(
@@ -79,6 +81,7 @@ export async function PUT(request: Request) {
       description: (body.description ?? "").trim(),
       is_published: body.is_published === false ? 0 : 1,
     });
+    invalidatePublicCache([CACHE_TAGS.institutions], ["/", "/biography"]);
     return NextResponse.json({ ok: true, item });
   } catch {
     return NextResponse.json(
@@ -100,5 +103,6 @@ export async function DELETE(request: Request) {
   }
 
   await deleteInstitution(id);
+  invalidatePublicCache([CACHE_TAGS.institutions], ["/", "/biography"]);
   return NextResponse.json({ ok: true });
 }

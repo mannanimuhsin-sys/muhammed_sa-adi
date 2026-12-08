@@ -12,9 +12,9 @@ import ContactPersonCard from "@/components/ContactPersonCard";
 import PublicHeader from "@/components/PublicHeader";
 import SiteFooter from "@/components/SiteFooter";
 import VideoLibraryClient from "@/components/VideoLibraryClient";
-import { getDarsInfo, listVideos } from "@/lib/store";
+import { getCachedDarsInfo, getCachedVideos } from "@/lib/public-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Dars (ദർസ്) — ഇർഷാദ് ത്വലബ ദർസ്",
@@ -25,8 +25,8 @@ export const metadata: Metadata = {
 
 export default async function DarsPage() {
   const [videos, darsInfo] = await Promise.all([
-    listVideos("dars", false),
-    getDarsInfo(),
+    getCachedVideos("dars"),
+    getCachedDarsInfo(),
   ]);
 
   const featureLines = (darsInfo.features_text || "")
@@ -50,6 +50,7 @@ export default async function DarsPage() {
                       src={darsInfo.logo_url}
                       alt={darsInfo.dars_name || "Dars Logo"}
                       className="h-full w-full object-cover"
+                      decoding="async"
                     />
                   </div>
                 ) : (
@@ -110,6 +111,7 @@ export default async function DarsPage() {
                 src={darsInfo.banner_url}
                 alt={darsInfo.dars_name || "Irshadu Twalaba Dars"}
                 className="w-full rounded-2xl object-cover"
+                decoding="async"
               />
             </div>
           )}

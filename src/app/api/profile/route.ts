@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { requireAdmin } from "@/lib/session";
 import { getSiteProfile, saveSiteProfile } from "@/lib/store";
 
@@ -23,7 +24,7 @@ export async function PUT(request: Request) {
       short_intro: body.short_intro ?? "",
       official_photo_url: body.official_photo_url ?? "",
     });
-    revalidatePath("/", "layout");
+    invalidatePublicCache([CACHE_TAGS.profile], ["/", "/manifest.webmanifest"]);
     revalidatePath("/manifest.webmanifest");
     return NextResponse.json({ ok: true, profile });
   } catch {

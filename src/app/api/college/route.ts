@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
 import {
   createCollegePhoto,
@@ -29,6 +30,7 @@ export async function PUT(request: Request) {
   try {
     const body = (await request.json()) as Record<string, string>;
     const info = await saveCollegeInfo(body);
+    invalidatePublicCache([CACHE_TAGS.college], ["/hifzul-quran-college"]);
     return NextResponse.json({ ok: true, info });
   } catch {
     return NextResponse.json(
@@ -66,7 +68,7 @@ export async function POST(request: Request) {
       image_url: imageUrl,
       is_published: body.is_published === false ? 0 : 1,
     });
-
+    invalidatePublicCache([CACHE_TAGS.college], ["/hifzul-quran-college"]);
     return NextResponse.json({ ok: true, photo });
   } catch {
     return NextResponse.json(
@@ -88,5 +90,6 @@ export async function DELETE(request: Request) {
   }
 
   await deleteCollegePhoto(photoId);
+  invalidatePublicCache([CACHE_TAGS.college], ["/hifzul-quran-college"]);
   return NextResponse.json({ ok: true });
 }

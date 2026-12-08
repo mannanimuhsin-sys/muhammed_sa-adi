@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
 import {
   createAdvertisement,
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
       is_active: body.is_active === false ? 0 : 1,
       sort_order: Number(body.sort_order ?? 0),
     });
+    invalidatePublicCache([CACHE_TAGS.advertisements], ["/"]);
     return NextResponse.json({ ok: true, advertisement: ad });
   } catch {
     return NextResponse.json(
@@ -81,6 +83,7 @@ export async function PUT(request: Request) {
       sort_order:
         body.sort_order !== undefined ? Number(body.sort_order) : undefined,
     });
+    invalidatePublicCache([CACHE_TAGS.advertisements], ["/"]);
     return NextResponse.json({ ok: true, advertisement: ad });
   } catch {
     return NextResponse.json(
@@ -105,5 +108,6 @@ export async function DELETE(request: Request) {
   }
 
   await deleteAdvertisement(id);
+  invalidatePublicCache([CACHE_TAGS.advertisements], ["/"]);
   return NextResponse.json({ ok: true });
 }

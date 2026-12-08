@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { requireAdmin } from "@/lib/session";
 import { getBiography, saveBiography } from "@/lib/store";
 
@@ -15,6 +16,7 @@ export async function PUT(request: Request) {
   try {
     const body = (await request.json()) as Record<string, string>;
     const biography = await saveBiography(body);
+    invalidatePublicCache([CACHE_TAGS.biography], ["/biography"]);
     return NextResponse.json({ ok: true, biography });
   } catch {
     return NextResponse.json(

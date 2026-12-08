@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CACHE_TAGS, invalidatePublicCache } from "@/lib/public-data";
 import { isAdminAuthenticated, requireAdmin } from "@/lib/session";
 import { createVideo, deleteVideo, listVideos, updateVideo } from "@/lib/store";
 import { extractYouTubeId, getDefaultYouTubeThumbnail } from "@/lib/youtube";
@@ -70,6 +71,7 @@ export async function POST(request: Request) {
       is_published: body.is_published === false ? 0 : 1,
     });
 
+    invalidatePublicCache([CACHE_TAGS.videos], ["/class", "/dars", "/hifzul-quran-college"]);
     return NextResponse.json({ ok: true, video });
   } catch {
     return NextResponse.json(
@@ -126,6 +128,7 @@ export async function PUT(request: Request) {
       is_published: body.is_published === false ? 0 : 1,
     });
 
+    invalidatePublicCache([CACHE_TAGS.videos], ["/class", "/dars", "/hifzul-quran-college"]);
     return NextResponse.json({ ok: true, video });
   } catch {
     return NextResponse.json(
@@ -147,5 +150,6 @@ export async function DELETE(request: Request) {
   }
 
   await deleteVideo(id);
+  invalidatePublicCache([CACHE_TAGS.videos], ["/class", "/dars", "/hifzul-quran-college"]);
   return NextResponse.json({ ok: true });
 }

@@ -21,8 +21,8 @@ export default function StartupSplash({ logoSrc }: { logoSrc: string }) {
       }, 320);
     };
 
-    hideTimer = window.setTimeout(startHide, 650);
-    const hardFailsafe = window.setTimeout(startHide, 1800);
+    hideTimer = window.setTimeout(startHide, 450);
+    const hardFailsafe = window.setTimeout(startHide, 1500);
 
     return () => {
       if (hideTimer !== undefined) window.clearTimeout(hideTimer);

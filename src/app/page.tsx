@@ -12,13 +12,13 @@ import AdvertisementSlider from "@/components/AdvertisementSlider";
 import PublicHeader from "@/components/PublicHeader";
 import SiteFooter, { getSocialButtonConfig } from "@/components/SiteFooter";
 import {
-  getSiteProfile,
-  listAdvertisements,
-  listInstitutions,
-  listSocialLinks,
-} from "@/lib/store";
+  getCachedAdvertisements,
+  getCachedInstitutions,
+  getCachedSiteProfile,
+  getCachedSocialLinks,
+} from "@/lib/public-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const MAIN_SECTIONS = [
   {
@@ -53,10 +53,10 @@ const MAIN_SECTIONS = [
 
 export default async function HomePage() {
   const [profile, ads, socialLinks, institutions] = await Promise.all([
-    getSiteProfile(),
-    listAdvertisements(false),
-    listSocialLinks(false),
-    listInstitutions(false),
+    getCachedSiteProfile(),
+    getCachedAdvertisements(),
+    getCachedSocialLinks(),
+    getCachedInstitutions(),
   ]);
 
   return (
@@ -89,6 +89,7 @@ export default async function HomePage() {
                     src={profile.official_photo_url}
                     alt={profile.full_name_en || "Muhammad Sa‘adi Valanchery"}
                     className="h-full w-full object-cover"
+                    decoding="async"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0B5ED7] to-[#2563EB] text-2xl font-extrabold text-white">
@@ -161,6 +162,7 @@ export default async function HomePage() {
           <div className="pt-1">
             <Link
               href="/biography"
+              prefetch={true}
               className="white-ui-btn-blue flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-bold"
             >
               <User className="h-4 w-4" />
@@ -220,7 +222,7 @@ export default async function HomePage() {
                 <Link
                   key={sec.href}
                   href={sec.href}
-                  prefetch={false}
+                  prefetch={true}
                   className="white-ui-card group flex items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 active:scale-[0.98]"
                 >
                   <div className="flex min-w-0 items-center gap-3.5">

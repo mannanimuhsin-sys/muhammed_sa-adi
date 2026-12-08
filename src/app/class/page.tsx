@@ -4,9 +4,9 @@ import { ArrowLeft, PlayCircle, GraduationCap } from "lucide-react";
 import PublicHeader from "@/components/PublicHeader";
 import SiteFooter from "@/components/SiteFooter";
 import VideoLibraryClient from "@/components/VideoLibraryClient";
-import { listVideos } from "@/lib/store";
+import { getCachedVideos } from "@/lib/public-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Class — Islamic Classes & Lectures",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ClassPage() {
-  const videos = await listVideos("class", false);
+  const videos = await getCachedVideos("class");
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F7FC] text-[#0F2A78]">

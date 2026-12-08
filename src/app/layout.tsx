@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import MobileBottomNav from "@/components/MobileBottomNav";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import StartupSplash from "@/components/StartupSplash";
 import "./globals.css";
@@ -198,6 +199,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <MobileBottomNav />
         <PwaInstallPrompt />
       </body>
     </html>

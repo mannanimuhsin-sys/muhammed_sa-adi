@@ -41,12 +41,15 @@ export default function AdvertisementSlider({
             className="flex h-full w-full transition-transform duration-700 ease-in-out"
             style={{ transform: `translateX(-${safeIndex * 100}%)` }}
           >
-            {ads.map((ad) => (
+            {ads.map((ad, idx) => (
               <div key={ad.id} className="h-full w-full shrink-0">
                 <img
                   src={ad.image_url}
                   alt={ad.title || "Advertisement Poster"}
                   className="h-full w-full object-cover"
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  fetchPriority={idx === 0 ? "high" : undefined}
+                  decoding="async"
                 />
               </div>
             ))}

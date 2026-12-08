@@ -21,13 +21,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  ...(process.platform === "win32"
-    ? {
-        experimental: {
-          turbopackPluginRuntimeStrategy: "forceWorkerThreads",
-        },
-      }
-    : {}),
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 300,
+    },
+    ...(process.platform === "win32"
+      ? {
+          turbopackPluginRuntimeStrategy: "forceWorkerThreads" as const,
+        }
+      : {}),
+  },
   turbopack: {
     rules: {
       "*.css": {
