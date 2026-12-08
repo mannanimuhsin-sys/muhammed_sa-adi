@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Building2, Camera, Home, PlayCircle } from "lucide-react";
 
@@ -29,9 +30,10 @@ export default function MobileBottomNav() {
               : currentPath.startsWith(tab.href);
 
           return (
-            <a
+            <Link
               key={tab.href}
               href={tab.href}
+              prefetch={false}
               className={`relative flex w-full cursor-pointer select-none touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[10px] font-bold transition-colors ${
                 active ? "text-[#0B5ED7]" : "text-[#0F2A78]/75"
               }`}
@@ -44,7 +46,7 @@ export default function MobileBottomNav() {
                   aria-hidden="true"
                 />
               )}
-            </a>
+            </Link>
           );
         })}
       </div>
