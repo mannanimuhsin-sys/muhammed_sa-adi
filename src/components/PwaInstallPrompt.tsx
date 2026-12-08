@@ -70,41 +70,6 @@ export default function PwaInstallPrompt() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if ("serviceWorker" in navigator) {
-      // Temporarily disable the service worker to isolate iOS navigation failures.
-      // Remove registrations and old CacheStorage entries once, then reload once
-      // so the current page is no longer controlled by a stale worker.
-      const cleanupKey = "usthad_sw_cleanup_once_v1";
-      let shouldReload = false;
-
-      try {
-        if (sessionStorage.getItem(cleanupKey) !== "1") {
-          sessionStorage.setItem(cleanupKey, "1");
-          shouldReload = true;
-        }
-      } catch {
-        // Continue cleanup even when session storage is unavailable.
-      }
-
-      void (async () => {
-        try {
-          const registrations = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(registrations.map((registration) => registration.unregister()));
-
-          if ("caches" in window) {
-            const cacheNames = await caches.keys();
-            await Promise.all(cacheNames.map((name) => caches.delete(name)));
-          }
-        } catch {
-          // The site remains usable if browser cleanup APIs are restricted.
-        } finally {
-          if (shouldReload) {
-            window.location.reload();
-          }
-        }
-      })();
-    }
-
     const syncEarlyPrompt = () => {
       if (window.__deferredInstallPrompt) {
         setDeferredPrompt(window.__deferredInstallPrompt);
