@@ -46,10 +46,10 @@ export default function CollegeManagerPanel({
         photos?: CollegePhoto[];
       };
       if (data.info) {
-        setCollegeName(data.info.college_name || "");
-        setLocation(data.info.location || "");
-        setIntroduction(data.info.introduction || "");
-        setFeatures(data.info.educational_activities || "");
+        setCollegeName(data.info.college_name || "അൽ നൂർ ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്");
+        setLocation(data.info.location || "നെല്ലിക്കുന്ന്, കാസർകോട്");
+        setIntroduction(data.info.introduction || "ശൈഖുനാ ഉസ്താദ് മുഹമ്മദ് സഅദി വളാഞ്ചേരിയുടെ നേതൃത്വത്തിൽ.");
+        setFeatures(data.info.educational_activities || "പ്രഗൽഭരായ ഹാഫിളീങ്ങളുടെ ശിക്ഷണത്തിൽ മൂന്ന് വർഷത്തെ ഹിഫ്‌ള് പഠനം.\nഎ.സി. ബെഡ്‌റൂം സൗകര്യം.\nതജ്‌വീദ് പഠനങ്ങൾ.\nഖുർആൻ പാരായണ പരിശീലനത്തിനായി ഡിജിറ്റൽ സംവിധാനങ്ങൾ.\nഹിഫ്‌ള് പഠനം പൂർത്തിയായവർക്ക് ദർസ് പഠനത്തോടൊപ്പം ദൗറ സൗകര്യം.\nഅറബിക്, ഇംഗ്ലീഷ് ഭാഷകളിൽ പരിജ്ഞാനം നൽകുന്നു.\nപ്രസംഗം, കലാ-സാഹിത്യ മേഖലകളിൽ പരിശീലനം.\nവിശാലമായ ലൈബ്രറി, കമ്പ്യൂട്ടർ പഠന സൗകര്യങ്ങൾ.\nഎല്ലാ ക്ലാസുകളിലും സ്കൂൾ വിഷയങ്ങളിൽ പ്രത്യേക പഠന സൗകര്യം.");
         setContactPhone(data.info.contact_phone || "");
         setContactName(data.info.contact_name || "");
         setContactRole(data.info.contact_role || "");
@@ -59,9 +59,9 @@ export default function CollegeManagerPanel({
         } catch {
           details = { organization_name: data.info.contact_info || "" };
         }
-        setOrganizationName(details.organization_name || "");
-        setEmail(details.email || "");
-        setSecondaryPhone(details.secondary_phone || "");
+        setOrganizationName(details.organization_name || "IRSHADU TWALABA SAHITHYA SAMAJAM");
+        setEmail(details.email || "irshadutwalaba@gmail.com");
+        setSecondaryPhone(details.secondary_phone || "9633001713");
       }
       setPhotos(data.photos || []);
     } catch {
