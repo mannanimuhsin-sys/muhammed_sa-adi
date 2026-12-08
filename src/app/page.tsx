@@ -217,7 +217,7 @@ export default async function HomePage() {
             {MAIN_SECTIONS.map((sec) => {
               const Icon = sec.icon;
               return (
-                <Link
+                <a
                   key={sec.href}
                   href={sec.href}
                   className="white-ui-card group flex items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 active:scale-[0.98]"
@@ -238,7 +238,7 @@ export default async function HomePage() {
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#0B5ED7] transition group-hover:bg-[#0B5ED7] group-hover:text-white">
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </span>
-                </Link>
+                </a>
               );
             })}
           </div>
