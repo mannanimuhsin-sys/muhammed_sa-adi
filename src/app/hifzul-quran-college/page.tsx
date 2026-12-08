@@ -40,9 +40,9 @@ interface CollegeContactDetails {
 
 function parseContactDetails(value: string): CollegeContactDetails {
   try {
-    return JSON.parse(value || "{}") as CollegeContactDetails;
+    const parsed = JSON.parse(value || "{}") as CollegeContactDetails;\n    return {\n      organization_name: parsed.organization_name || "IRSHADU TWALABA SAHITHYA SAMAJAM",\n      email: parsed.email || "irshadutwalaba@gmail.com",\n      secondary_phone: parsed.secondary_phone || "9633001713",\n    };
   } catch {
-    return { organization_name: value || "" };
+    return { organization_name: value || "", email: "irshadutwalaba@gmail.com", secondary_phone: "9633001713" };
   }
 }
 
