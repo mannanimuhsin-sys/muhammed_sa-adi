@@ -155,7 +155,7 @@ export default function SiteHeader({
                     <Icon className="h-4 w-4" />
                   </span>
                   <span>{item.label}</span>
-                </Link>
+                </a>
               );
             })}
           </nav>
