@@ -100,7 +100,7 @@ export default async function HifzulQuranCollegePage() {
                   Hifzul Quran College
                 </div>
                 <h1 className="text-2xl font-extrabold leading-tight sm:text-4xl">
-                  {info?.college_name?.trim() && info.college_name.trim() !== "Hifzul Quran College (ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്)" && info.college_name.trim() !== "Hifzul Quran College" ? info.college_name : "അൽ നൂർ ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്"}
+                  {info?.college_name?.trim() && !info.college_name.toLowerCase().includes("hifzul quran college") && !info.college_name.includes("ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്") ? info.college_name : "അൽ നൂർ ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്"}
                 </h1>
                 <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-blue-100">
                   <MapPin className="h-4 w-4 shrink-0" />
