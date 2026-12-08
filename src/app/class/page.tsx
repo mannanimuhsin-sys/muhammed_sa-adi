@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, PlayCircle } from "lucide-react";
+import { ArrowLeft, PlayCircle, GraduationCap } from "lucide-react";
 import PublicHeader from "@/components/PublicHeader";
 import SiteFooter from "@/components/SiteFooter";
 import VideoLibraryClient from "@/components/VideoLibraryClient";
@@ -49,6 +49,25 @@ export default async function ClassPage() {
                 <ArrowLeft className="h-4 w-4" />
                 <span>Home</span>
               </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
+          <div className="white-ui-card relative overflow-hidden rounded-3xl border border-blue-100 p-5 shadow-sm sm:p-6">
+            <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-blue-50" />
+            <div className="relative flex items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B5ED7] to-[#2563EB] text-white shadow-md">
+                <GraduationCap className="h-7 w-7" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-extrabold tracking-wide text-[#0F2A78] sm:text-xl">
+                  EXAM PORTAL
+                </h2>
+                <span className="mt-1.5 inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-extrabold tracking-[0.16em] text-amber-700">
+                  COMING SOON
+                </span>
+              </div>
             </div>
           </div>
         </section>
