@@ -77,7 +77,7 @@ export default function SiteHeader({
               OFFICIAL SCHOLAR PROFILE
             </p>
           </div>
-        </a>
+        </Link>
 
         {/* Desktop Quick Navigation Buttons */}
         <nav
@@ -91,9 +91,10 @@ export default function SiteHeader({
                 ? pathname === "/"
                 : pathname.startsWith(item.href);
             return (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition active:scale-95 ${
                   active
                     ? "bg-white text-[#0B5ED7] shadow-sm"
@@ -135,9 +136,10 @@ export default function SiteHeader({
                   ? pathname === "/"
                   : pathname.startsWith(item.href);
               return (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={false}
                   onClick={() => setOpen(false)}
                   className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition active:scale-[0.98] ${
                     active
@@ -155,7 +157,7 @@ export default function SiteHeader({
                     <Icon className="h-4 w-4" />
                   </span>
                   <span>{item.label}</span>
-                </a>
+                </Link>
               );
             })}
           </nav>
