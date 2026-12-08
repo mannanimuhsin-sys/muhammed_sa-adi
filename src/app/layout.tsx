@@ -156,6 +156,9 @@ export default function RootLayout({
           }, 300);
         }, remaining);
       }
+      // Always provide a fallback so a delayed resource cannot leave the
+      // startup layer above the app and block navigation taps.
+      window.setTimeout(hideStartupSplash, 2500);
       if (document.readyState === "complete") {
         hideStartupSplash();
       } else {
