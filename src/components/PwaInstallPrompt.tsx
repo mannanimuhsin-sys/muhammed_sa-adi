@@ -71,11 +71,69 @@ export default function PwaInstallPrompt() {
     if (typeof window === "undefined") return;
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register("/sw.js", { scope: "/", updateViaCache: "none" })
-        .catch(() => {
-          // Ignore registration errors in restricted WebViews
-        });
+      const SW_BUILD = "2026-12-08-cache-refresh-2";
+      let hadController = Boolean(navigator.serviceWorker.controller);
+      const reloadKey = `usthad_sw_reloaded_${SW_BUILD}`;
+
+      const refreshWorker = async () => {
+        try {
+          const registration = await navigator.serviceWorker.register(
+            `/sw.js?v=${SW_BUILD}`,
+            { scope: "/", updateViaCache: "none" }
+          );
+          await registration.update();
+
+          if (registration.waiting) {
+            registration.waiting.postMessage("SKIP_WAITING");
+          }
+
+          registration.addEventListener("updatefound", () => {
+            const installing = registration.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                installing.postMessage("SKIP_WAITING");
+              }
+            });
+          });
+        } catch {
+          // Keep the website usable if service-worker updates are unavailable.
+        }
+      };
+
+      void refreshWorker();
+
+      const refreshOnReturn = () => {
+        if (navigator.onLine) void refreshWorker();
+      };
+      window.addEventListener("pageshow", refreshOnReturn);
+      window.addEventListener("focus", refreshOnReturn);
+      window.addEventListener("online", refreshOnReturn);
+      const updateTimer = window.setInterval(refreshOnReturn, 30 * 60 * 1000);
+
+      const handleControllerChange = () => {
+        if (!hadController) {
+          hadController = true;
+          return;
+        }
+        try {
+          if (sessionStorage.getItem(reloadKey) !== "1") {
+            sessionStorage.setItem(reloadKey, "1");
+            window.location.reload();
+          }
+        } catch {
+          window.location.reload();
+        }
+      };
+      navigator.serviceWorker.addEventListener("controllerchange", handleControllerChange);
+
+      window.addEventListener("pagehide", () => {
+        window.clearInterval(updateTimer);
+        window.removeEventListener("pageshow", refreshOnReturn);
+        window.removeEventListener("focus", refreshOnReturn);
+        window.removeEventListener("online", refreshOnReturn);
+        navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
+      }, { once: true });
     }
 
     const syncEarlyPrompt = () => {
