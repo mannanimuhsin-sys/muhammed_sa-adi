@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { BookOpen, Building2, Camera, Home, PlayCircle } from "lucide-react";
 
 const TABS = [
@@ -15,13 +13,7 @@ const TABS = [
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
-
-  useEffect(() => {
-    setPendingHref(null);
-  }, [pathname]);
-
-  const currentPath = pendingHref ?? pathname;
+  const currentPath = pathname;
 
   return (
     <nav
@@ -37,15 +29,9 @@ export default function MobileBottomNav() {
               : currentPath.startsWith(tab.href);
 
           return (
-            <Link
+            <a
               key={tab.href}
               href={tab.href}
-              prefetch={true}
-              onClick={() => {
-                if (tab.href !== pathname) {
-                  setPendingHref(tab.href);
-                }
-              }}
               className={`relative flex w-full cursor-pointer select-none touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[10px] font-bold transition-colors ${
                 active ? "text-[#0B5ED7]" : "text-[#0F2A78]/75"
               }`}
@@ -58,7 +44,7 @@ export default function MobileBottomNav() {
                   aria-hidden="true"
                 />
               )}
-            </Link>
+            </a>
           );
         })}
       </div>
