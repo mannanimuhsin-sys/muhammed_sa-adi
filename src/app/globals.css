@@ -103,7 +103,7 @@
   background: #fff;
   opacity: 1;
   visibility: visible;
-  pointer-events: auto;
+  pointer-events: none;
   transition: opacity 280ms ease, visibility 280ms ease;
 }
 
