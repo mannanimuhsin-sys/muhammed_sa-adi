@@ -76,7 +76,7 @@ export default async function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-auto px-4 pb-24 pt-6 sm:px-6 md:pb-10">
+    <footer className="mt-auto px-4 pb-24 pt-6 sm:px-6 lg:pb-10">
       <div className="white-ui-card mx-auto max-w-4xl rounded-3xl p-6 text-slate-700 sm:p-8">
           <div className="flex flex-col items-center justify-between gap-5 border-b border-slate-100 pb-6 text-center md:flex-row md:text-left">
             <div>

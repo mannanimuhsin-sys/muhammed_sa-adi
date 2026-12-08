@@ -48,7 +48,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile App Navigation"
-      className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-md touch-manipulation rounded-2xl border border-slate-200/90 bg-white/95 px-2 py-1.5 shadow-[0_10px_30px_rgba(15,42,120,0.14)] backdrop-blur-xl md:hidden"
+      className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-md touch-manipulation rounded-2xl border border-slate-200/90 bg-white/95 px-2 py-1.5 shadow-[0_10px_30px_rgba(15,42,120,0.14)] backdrop-blur-xl lg:hidden"
     >
       <div className="grid grid-cols-5 gap-1">
         {TABS.map((tab) => {
