@@ -49,10 +49,10 @@ export default function CollegeManagerPanel({
         setCollegeName(data.info.college_name || "അൽ നൂർ ഹിഫ്‌ളുൽ ഖുർആൻ കോളേജ്");
         setLocation(data.info.location || "നെല്ലിക്കുന്ന്, കാസർകോട്");
         setIntroduction(data.info.introduction || "ശൈഖുനാ ഉസ്താദ് മുഹമ്മദ് സഅദി വളാഞ്ചേരിയുടെ നേതൃത്വത്തിൽ.");
-        setFeatures(data.info.educational_activities || "പ്രഗൽഭരായ ഹാഫിളീങ്ങളുടെ ശിക്ഷണത്തിൽ മൂന്ന് വർഷത്തെ ഹിഫ്‌ള് പഠനം.\nഎ.സി. ബെഡ്‌റൂം സൗകര്യം.\nതജ്‌വീദ് പഠനങ്ങൾ.\nഖുർആൻ പാരായണ പരിശീലനത്തിനായി ഡിജിറ്റൽ സംവിധാനങ്ങൾ.\nഹിഫ്‌ള് പഠനം പൂർത്തിയായവർക്ക് ദർസ് പഠനത്തോടൊപ്പം ദൗറ സൗകര്യം.\nഅറബിക്, ഇംഗ്ലീഷ് ഭാഷകളിൽ പരിജ്ഞാനം നൽകുന്നു.\nപ്രസംഗം, കലാ-സാഹിത്യ മേഖലകളിൽ പരിശീലനം.\nവിശാലമായ ലൈബ്രറി, കമ്പ്യൂട്ടർ പഠന സൗകര്യങ്ങൾ.\nഎല്ലാ ക്ലാസുകളിലും സ്കൂൾ വിഷയങ്ങളിൽ പ്രത്യേക പഠന സൗകര്യം.");
+        setFeatures((data.info.educational_activities || "പ്രഗൽഭരായ ഹാഫിളീങ്ങളുടെ ശിക്ഷണത്തിൽ മൂന്ന് വർഷത്തെ ഹിഫ്‌ള് പഠനം.\nതജ്‌വീദ് പഠനങ്ങൾ.\nഖുർആൻ പാരായണ പരിശീലനത്തിനായി ഡിജിറ്റൽ സംവിധാനങ്ങൾ.\nഹിഫ്‌ള് പഠനം പൂർത്തിയായവർക്ക് ദർസ് പഠനത്തോടൊപ്പം ദൗറ സൗകര്യം.\nഅറബിക്, ഇംഗ്ലീഷ് ഭാഷകളിൽ പരിജ്ഞാനം നൽകുന്നു.\nപ്രസംഗം, കലാ-സാഹിത്യ മേഖലകളിൽ പരിശീലനം.\nവിശാലമായ ലൈബ്രറി, കമ്പ്യൂട്ടർ പഠന സൗകര്യങ്ങൾ.\nഎല്ലാ ക്ലാസുകളിലും സ്കൂൾ വിഷയങ്ങളിൽ പ്രത്യേക പഠന സൗകര്യം.").split(/\\r?\\n/).filter((line) => !/(?:എസി|എ\\.സി\\.?|A\\.?C\\.?)\\s*ബെഡ്.?റൂം/i.test(line)).join("\\n"));
         setContactPhone(data.info.contact_phone || "");
-        setContactName(data.info.contact_name || "");
-        setContactRole(data.info.contact_role || "");
+        setContactName(data.info.contact_name || "സയ്യിദ് മുസമ്മിൽ നിസാമി");
+        setContactRole(data.info.contact_role || "വൈസ് പ്രിൻസിപ്പാൾ");
         let details: CollegeContactDetails = {};
         try {
           details = JSON.parse(data.info.contact_info || "{}") as CollegeContactDetails;
@@ -61,7 +61,7 @@ export default function CollegeManagerPanel({
         }
         setOrganizationName(details.organization_name || "IRSHADU TWALABA SAHITHYA SAMAJAM");
         setEmail(details.email || "irshadutwalaba@gmail.com");
-        setSecondaryPhone(details.secondary_phone || "9633001713");
+        setSecondaryPhone("+91 70120 64269");
       }
       setPhotos(data.photos || []);
     } catch {
