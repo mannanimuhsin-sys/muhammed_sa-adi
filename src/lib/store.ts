@@ -792,8 +792,8 @@ const DEFAULT_COLLEGE: CollegeInfoRow = {
   educational_activities: "പ്രഗൽഭരായ ഹാഫിളീങ്ങളുടെ ശിക്ഷണത്തിൽ മൂന്ന് വർഷത്തെ ഹിഫ്‌ള് പഠനം.\nതജ്‌വീദ് പഠനങ്ങൾ.\nഖുർആൻ പാരായണ പരിശീലനത്തിനായി ഡിജിറ്റൽ സംവിധാനങ്ങൾ.\nഹിഫ്‌ള് പഠനം പൂർത്തിയായവർക്ക് ദർസ് പഠനത്തോടൊപ്പം ദൗറ സൗകര്യം.\nഅറബിക്, ഇംഗ്ലീഷ് ഭാഷകളിൽ പരിജ്ഞാനം നൽകുന്നു.\nപ്രസംഗം, കലാ-സാഹിത്യ മേഖലകളിൽ പരിശീലനം.\nവിശാലമായ ലൈബ്രറി, കമ്പ്യൂട്ടർ പഠന സൗകര്യങ്ങൾ.\nഎല്ലാ ക്ലാസുകളിലും സ്കൂൾ വിഷയങ്ങളിൽ പ്രത്യേക പഠന സൗകര്യം.",
   academic_programmes: "",
   contact_info: "{\"email\":\"irshadutwalaba@gmail.com\",\"secondary_phone\":\"9633001713\",\"organization_name\":\"IRSHADU TWALABA SAHITHYA SAMAJAM\"}",
-  contact_name: "",
-  contact_role: "",
+  contact_name: "സയ്യിദ് മുസമ്മിൽ നിസാമി",
+  contact_role: "വൈസ് പ്രിൻസിപ്പാൾ",
   contact_phone: "9562689050",
 };
 
