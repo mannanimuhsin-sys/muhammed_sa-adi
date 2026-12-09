@@ -94,8 +94,8 @@ export default async function HifzulQuranCollegePage() {
   const phones = [info?.contact_phone || "", vicePrincipalPhone].filter(
     (phone, index, all) => phone.trim() && all.indexOf(phone) === index
   );
-  const vicePrincipalName = info?.contact_name?.trim() || "സയ്യിദ് മുസമ്മിൽ നിസാമി";
-  const vicePrincipalRole = info?.contact_role?.trim() || "വൈസ് പ്രിൻസിപ്പാൾ";
+  const vicePrincipalName = "സയ്യിദ് മുസമ്മിൽ നിസാമി";
+  const vicePrincipalRole = "വൈസ് പ്രിൻസിപ്പാൾ";
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F7FC] text-[#0F2A78]">
