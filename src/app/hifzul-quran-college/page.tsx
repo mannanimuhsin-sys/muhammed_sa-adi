@@ -10,7 +10,6 @@ import {
   Mail,
   MessageCircle,
   GraduationCap,
-  BedDouble,
   Languages,
   Monitor,
   Library,
@@ -88,11 +87,15 @@ export default async function HifzulQuranCollegePage() {
   const features = (info?.educational_activities || "")
     .split(/\r?\n/)
     .map((line) => line.replace(/^\d+[\.\)]\s*/, "").trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .filter((line) => !/(?:എസി|എ\.സി\.?|A\.?C\.?)\s*ബെഡ്.?റൂം/i.test(line));
   const contact = parseContactDetails(info?.contact_info || "");
-  const phones = [info?.contact_phone || "", contact.secondary_phone || ""].filter(
+  const vicePrincipalPhone = "+91 70120 64269";
+  const phones = [info?.contact_phone || "", vicePrincipalPhone].filter(
     (phone, index, all) => phone.trim() && all.indexOf(phone) === index
   );
+  const vicePrincipalName = info?.contact_name?.trim() || "സയ്യിദ് മുസമ്മിൽ നിസാമി";
+  const vicePrincipalRole = info?.contact_role?.trim() || "വൈസ് പ്രിൻസിപ്പാൾ";
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F7FC] text-[#0F2A78]">
@@ -177,7 +180,7 @@ export default async function HifzulQuranCollegePage() {
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                {phones.map((phone) => (
+                {phones.map((phone, index) => (
                   <div key={phone} className="rounded-2xl border border-slate-100 bg-[#F4F7FC] p-4">
                     <p className="mb-3 text-base font-extrabold tracking-wide text-[#0F2A78]">{phone}</p>
                     <div className="flex flex-wrap gap-2">
